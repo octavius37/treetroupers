@@ -3,7 +3,7 @@ definePageMeta({ layout: 'default' })
 useHead({ title: 'Terms of use' })
 useSeoMeta({ description: 'The rules for using tree troupe: your account, what you post, points and rewards.' })
 
-const UPDATED = '12 November 2026'
+const UPDATED = '7 December 2026'
 </script>
 
 <template>
@@ -60,6 +60,15 @@ const UPDATED = '12 November 2026'
       To keep the site fair and free of spam, there are limits on how often you can upload photos, log trees and
       post. They're generous for normal use; if you hit one, try again a little later.
     </p>
+
+    <h2 class="text-xl font-semibold text-gray-900 mt-10 mb-3">
+      Private communities and competitions
+    </h2>
+    <ul class="list-disc pl-6 my-4 space-y-2">
+      <li>A private community is joined with its invite link. Anyone who has the link can join, so share it only with the people you mean to invite. Its admins can ask us for a new link, which stops the old one working.</li>
+      <li>Community admins can run competitions between teams, such as classes. Children under 16 can't have accounts, so a parent or teacher logs trees on their behalf, from their own account.</li>
+      <li>Any prize is offered and handed out by the competition's organisers or sponsor, not by tree troupe. We aren't responsible for prizes, and organisers decide any dispute about who won.</li>
+    </ul>
 
     <h2 class="text-xl font-semibold text-gray-900 mt-10 mb-3">
       Decisions and complaints

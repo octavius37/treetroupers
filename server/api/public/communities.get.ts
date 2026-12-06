@@ -8,6 +8,7 @@ export default defineEventHandler(async (event) => {
   const { data, error } = await client
     .from('communities')
     .select('name, slug, description')
+    .eq('is_private', false)
     .order('name')
     .limit(6)
 

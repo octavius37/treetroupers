@@ -41,6 +41,7 @@ export type Database = {
           description: string | null
           geojson_area: Json | null
           id: string
+          is_private: boolean
           name: string
           native_species_ids: string[]
           parent_community_id: string | null
@@ -54,6 +55,7 @@ export type Database = {
           description?: string | null
           geojson_area?: Json | null
           id?: string
+          is_private?: boolean
           name: string
           native_species_ids?: string[]
           parent_community_id?: string | null
@@ -67,6 +69,7 @@ export type Database = {
           description?: string | null
           geojson_area?: Json | null
           id?: string
+          is_private?: boolean
           name?: string
           native_species_ids?: string[]
           parent_community_id?: string | null
@@ -79,6 +82,32 @@ export type Database = {
             foreignKeyName: "communities_parent_community_id_fkey"
             columns: ["parent_community_id"]
             isOneToOne: false
+            referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      community_invites: {
+        Row: {
+          code: string
+          community_id: string
+          created_at: string
+        }
+        Insert: {
+          code: string
+          community_id: string
+          created_at?: string
+        }
+        Update: {
+          code?: string
+          community_id?: string
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_invites_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: true
             referencedRelation: "communities"
             referencedColumns: ["id"]
           },
@@ -140,6 +169,7 @@ export type Database = {
           created_at: string
           description: string | null
           id: string
+          is_private: boolean
           name: string
           parent_community_id: string | null
           requested_by: string
@@ -152,6 +182,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           id?: string
+          is_private?: boolean
           name: string
           parent_community_id?: string | null
           requested_by: string
@@ -164,6 +195,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           id?: string
+          is_private?: boolean
           name?: string
           parent_community_id?: string | null
           requested_by?: string
@@ -195,6 +227,143 @@ export type Database = {
           {
             foreignKeyName: "community_requests_requested_by_fkey"
             columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      competition_entries: {
+        Row: {
+          competition_id: string
+          joined_at: string
+          profile_id: string
+          team_id: string
+        }
+        Insert: {
+          competition_id: string
+          joined_at?: string
+          profile_id: string
+          team_id: string
+        }
+        Update: {
+          competition_id?: string
+          joined_at?: string
+          profile_id?: string
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "competition_entries_competition_id_fkey"
+            columns: ["competition_id"]
+            isOneToOne: false
+            referencedRelation: "competitions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "competition_entries_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "leaderboard"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "competition_entries_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "competition_entries_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "competition_teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      competition_teams: {
+        Row: {
+          competition_id: string
+          id: string
+          name: string
+        }
+        Insert: {
+          competition_id: string
+          id?: string
+          name: string
+        }
+        Update: {
+          competition_id?: string
+          id?: string
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "competition_teams_competition_id_fkey"
+            columns: ["competition_id"]
+            isOneToOne: false
+            referencedRelation: "competitions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      competitions: {
+        Row: {
+          community_id: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          ends_on: string
+          id: string
+          name: string
+          prize: string | null
+          sponsor: string | null
+          starts_on: string
+        }
+        Insert: {
+          community_id: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          ends_on: string
+          id?: string
+          name: string
+          prize?: string | null
+          sponsor?: string | null
+          starts_on: string
+        }
+        Update: {
+          community_id?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          ends_on?: string
+          id?: string
+          name?: string
+          prize?: string | null
+          sponsor?: string | null
+          starts_on?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "competitions_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "competitions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "leaderboard"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "competitions_created_by_fkey"
+            columns: ["created_by"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -797,6 +966,11 @@ export type Database = {
         Returns: string
       }
       badge_progress: { Args: { p_profile_id: string }; Returns: Json }
+      can_see_community: { Args: { p_community_id: string }; Returns: boolean }
+      competition_standings: {
+        Args: { p_competition_id: string }
+        Returns: Json
+      }
       earned_tree_reminder_recipients: {
         Args: never
         Returns: {
@@ -804,6 +978,10 @@ export type Database = {
           email: string
           profile_id: string
         }[]
+      }
+      ensure_community_invite: {
+        Args: { p_community_id: string; p_renew?: boolean }
+        Returns: string
       }
       hit_rate_limit: {
         Args: { p_key: string; p_limit: number; p_window_seconds: number }

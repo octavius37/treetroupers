@@ -33,6 +33,8 @@ export default defineEventHandler(async (event) => {
       area: text(body.area, 120),
       description: text(body.description, 500),
       parent_community_id: text(body.parent_community_id, 64),
+      // Invite-only, for a school or a group of friends.
+      is_private: body.is_private === true,
     })
     .select('id')
     .single()

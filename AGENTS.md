@@ -945,6 +945,38 @@ auto-imports them; stub the ones that touch auth per test.
   (`earned_reminder_sent_at`, so a retried run sends nothing twice). Sent 100 at
   a time through Resend's batch endpoint (`sendEmails`).
 
+### Private communities and competitions
+
+`20261207100000_private_communities_and_competitions.sql`.
+
+- **Private communities** (`communities.is_private`) are seen only by their
+  members and site admins. Over the REST API, RLS does it: `communities`,
+  `community_members` and `feed_posts` read through `can_see_community()`
+  (`SECURITY DEFINER`, so the two tables' policies don't call each other), and
+  the member insert policy refuses private communities. **The endpoints read
+  with the service role, so each one filters itself** with `canSeeCommunity` /
+  `memberCommunityIds` (`server/utils/communityAccess.ts`): the feed (a private
+  community's posts stay in it, but its trees still count in the totals above
+  it), the leaderboard, member profiles, tree pages, `/api/public/communities`
+  and the carousel. A new endpoint that lists communities or their contents
+  must do the same.
+- **Invite links**: `/join/<code>` → `POST /api/dashboard/join` (rate-limited
+  per account so codes can't be guessed). Codes live in `community_invites`
+  (no policies) and are made by `ensure_community_invite()`, when a community
+  is saved as private, when a private community request is approved, or
+  renewed from `/cms/communities` ("New link", which stops the old one). The
+  community's admins see the link on its page. A link opened while signed out
+  is kept in `localStorage` (`app/utils/pendingInvite.ts`) and followed after
+  signing in.
+- **Competitions** (`competitions`, `competition_teams`,
+  `competition_entries`; RLS with no policies, endpoints only) are run by a
+  community's admins and moderators, or site admins (`canOrganise`), from
+  `/dashboard/competitions/new` and the competition page. Members of the
+  community pick one team each. `competition_standings()` counts each team's
+  members' **approved planted** trees logged for the community or one inside
+  it, with `planted_at` between the start and end dates. Prize and sponsor are
+  free text; prizes are handled by organisers, as the terms say.
+
 ### Legal pages, account deletion and SEO
 
 - **`/privacy` and `/terms`** are code pages, linked from the footer and from a

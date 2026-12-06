@@ -12,6 +12,8 @@ interface Feed {
     description: string | null
     isMember: boolean
     canPost: boolean
+    isPrivate: boolean
+    inviteCode: string | null
     usefulLinks: { label: string, url: string }[]
     nativeTrees: { from: string | null, species: { id: string, name: string, scientificName: string }[] } | null
   } | null
@@ -19,7 +21,10 @@ interface Feed {
   events: FeedPost[]
   posts: FeedPost[]
   topPlanters: { name: string, avatarUrl: string | null, trees: number }[]
+  competitions?: { id: string, name: string, startsOn: string, endsOn: string, status: 'upcoming' | 'running' | 'finished' }[]
 }
+
+const COMPETITION_STATUS_LABELS = { upcoming: 'Starts soon', running: 'On now', finished: 'Finished' } as const
 
 type Filter = 'all' | 'activity' | 'latest_news' | 'upcoming_events'
 
@@ -137,6 +142,30 @@ function eventTime(date: string) {
   return new Date(date).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' })
 }
 
+// A private community's invite link, for its admins to share.
+const origin = useRequestURL().origin
+const inviteUrl = computed(() => feed.value?.community?.inviteCode
+  ? `${origin}/join/${feed.value.community.inviteCode}`
+  : '')
+const inviteCopied = ref(false)
+async function copyInvite() {
+  try {
+    await navigator.clipboard.writeText(inviteUrl.value)
+    inviteCopied.value = true
+    setTimeout(() => inviteCopied.value = false, 2000)
+  }
+  catch {
+    // Clipboard blocked: the link is shown, so it can be copied by hand.
+  }
+}
+
+function shortDate(date: string) {
+  return new Date(`${date}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
+}
+function competitionDates(c: { startsOn: string, endsOn: string }) {
+  return `${shortDate(c.startsOn)} – ${shortDate(c.endsOn)}`
+}
+
 watch(selectedId, loadFeed)
 onMounted(loadFeed)
 </script>
@@ -188,7 +217,7 @@ onMounted(loadFeed)
           🌳
         </div>
         <p class="text-green-100 text-sm font-medium uppercase tracking-wider mb-1">
-          Your troupe
+          {{ feed.community.isPrivate ? '🔒 Private troupe' : 'Your troupe' }}
         </p>
         <h1 class="text-3xl sm:text-4xl font-bold mb-2">
           {{ feed.community.name }}
@@ -321,6 +350,48 @@ onMounted(loadFeed)
 
         <!-- Sidebar -->
         <aside class="space-y-6 order-1 lg:order-2">
+          <section v-if="inviteUrl" class="bg-amber-50 border border-amber-200 rounded-2xl p-5">
+            <h2 class="font-semibold text-gray-900 mb-1">
+              Invite link
+            </h2>
+            <p class="text-xs text-gray-600 mb-3">
+              This troupe is private. Share this link with the people you'd like to join; anyone with it can.
+            </p>
+            <div class="flex gap-2">
+              <input :value="inviteUrl" readonly aria-label="Invite link" class="flex-1 min-w-0 px-3 py-2 border border-amber-200 rounded-lg bg-white text-sm" @focus="($event.target as HTMLInputElement).select()">
+              <button type="button" class="px-3 py-2 rounded-lg bg-amber-600 text-white text-sm font-medium hover:bg-amber-700" @click="copyInvite">
+                {{ inviteCopied ? 'Copied' : 'Copy' }}
+              </button>
+            </div>
+          </section>
+
+          <section v-if="feed.competitions?.length || feed.community.canPost" class="bg-white rounded-2xl border border-gray-200 p-5">
+            <h2 class="font-semibold text-gray-900 mb-3">
+              🏆 Competitions
+            </h2>
+            <p v-if="!feed.competitions?.length" class="text-sm text-gray-500">
+              No competitions yet. Start one for teams such as classes or streets.
+            </p>
+            <ul v-else class="space-y-3">
+              <li v-for="c in feed.competitions" :key="c.id">
+                <NuxtLink :to="`/dashboard/competitions/${c.id}`" class="block hover:bg-gray-50 -mx-2 px-2 py-1 rounded-lg">
+                  <span class="block font-medium text-gray-900">{{ c.name }}</span>
+                  <span class="text-xs text-gray-500">
+                    {{ competitionDates(c) }} ·
+                    <span :class="c.status === 'running' ? 'text-green-700 font-medium' : ''">{{ COMPETITION_STATUS_LABELS[c.status] }}</span>
+                  </span>
+                </NuxtLink>
+              </li>
+            </ul>
+            <NuxtLink
+              v-if="feed.community.canPost"
+              :to="{ path: '/dashboard/competitions/new', query: { community: feed.community.id } }"
+              class="block text-sm text-green-600 hover:text-green-700 font-medium mt-4"
+            >
+              ＋ Start a competition
+            </NuxtLink>
+          </section>
+
           <section class="bg-white rounded-2xl border border-gray-200 p-5">
             <h2 class="font-semibold text-gray-900 mb-4">
               Upcoming events

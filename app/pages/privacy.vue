@@ -4,7 +4,7 @@ useHead({ title: 'Privacy policy' })
 useSeoMeta({ description: 'What tree troupe collects about you, why, who we share it with, and your rights.' })
 
 // Bump this when the policy changes; it is shown at the top of the page.
-const UPDATED = '6 December 2026'
+const UPDATED = '7 December 2026'
 </script>
 
 <template>
@@ -30,7 +30,7 @@ const UPDATED = '6 December 2026'
     <ul class="list-disc pl-6 my-4 space-y-2">
       <li><strong>Your account:</strong> email address, password (stored only as a secure hash), display name, and optionally a bio and profile photo.</li>
       <li><strong>Trees you log:</strong> the photo you upload as proof, the species, date and notes, the quantity for donated or earned trees, and, for trees you plant, the GPS location of the tree.</li>
-      <li><strong>Your activity:</strong> the communities you join, planting spots you suggest, your points, the posts you like, and updates you post about your trees.</li>
+      <li><strong>Your activity:</strong> the communities you join, the competition teams you pick, planting spots you suggest, your points, the posts you like, and updates you post about your trees.</li>
       <li><strong>Messages</strong> you send through the contact form: your name, email address and message.</li>
       <li><strong>Rewards you claim:</strong> which reward and when. If a reward is sent by post, such as a seed pack, we ask for your postal address by email.</li>
       <li><strong>Abuse prevention:</strong> to stop automated spam, we count how often each account uploads, posts and logs trees, and how often each IP address sends contact-form messages. These counts, including the IP address, are deleted within two days.</li>
@@ -57,7 +57,8 @@ const UPDATED = '6 December 2026'
       What other members can see
     </h2>
     <ul class="list-disc pl-6 my-4 space-y-2">
-      <li>Your display name, profile photo, bio, points, and the communities you belong to.</li>
+      <li>Your display name, profile photo, bio, points, and the communities you belong to. A private community is shown only to its other members.</li>
+      <li>In a competition, which team you're in, shown to members of that community.</li>
       <li>Trees you've logged, with their species and date. Signed-in members can see where planted trees are on the map. Visitors who aren't signed in see an approximate location only, without your name.</li>
       <li>The photo of a tree you planted, once an admin has approved it. Photos of donation or earning proof are only seen by you and admins.</li>
     </ul>

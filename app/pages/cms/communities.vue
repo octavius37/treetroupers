@@ -14,6 +14,7 @@ const form = reactive({
   slug: '',
   description: '',
   parent_community_id: '',
+  is_private: false,
   native_species_ids: [] as string[],
   useful_links: [] as { label: string, url: string }[],
 })
@@ -28,6 +29,23 @@ const inheritedNativeFrom = computed(() => {
 function isBlankLink(link: { label: string, url: string }) {
   const url = link.url.trim()
   return !link.label.trim() && (url === '' || url === 'https://')
+}
+
+const origin = useRequestURL().origin
+function inviteUrl(code: string) {
+  return `${origin}/join/${code}`
+}
+
+async function renewInvite(community: any) {
+  // eslint-disable-next-line no-alert -- the old link stops working
+  if (!confirm(`Make a new invite link for ${community.name}? The current link will stop working.`)) { return }
+  try {
+    const { code } = await $fetch<{ code: string }>(`/api/cms/communities/${community.id}/invite`, { method: 'POST' })
+    community.invite_code = code
+  }
+  catch (e: any) {
+    error.value = e.data?.message || 'Could not make a new link'
+  }
 }
 
 function addLink() {
@@ -51,6 +69,7 @@ function openCreate() {
   form.slug = ''
   form.description = ''
   form.parent_community_id = ''
+  form.is_private = false
   form.native_species_ids = []
   form.useful_links = []
   showForm.value = true
@@ -63,6 +82,7 @@ function openEdit(community: any) {
   form.slug = community.slug
   form.description = community.description || ''
   form.parent_community_id = community.parent_community_id || ''
+  form.is_private = !!community.is_private
   form.native_species_ids = [...(community.native_species_ids ?? [])]
   form.useful_links = (community.useful_links ?? []).map((l: any) => ({ label: l.label, url: l.url }))
   showForm.value = true
@@ -83,6 +103,7 @@ async function handleSave() {
     slug: form.slug,
     description: form.description || null,
     parent_community_id: form.parent_community_id || null,
+    is_private: form.is_private,
     native_species_ids: form.native_species_ids,
     useful_links: form.useful_links.filter(link => !isBlankLink(link)),
   }
@@ -279,6 +300,13 @@ onMounted(() => Promise.all([loadCommunities(), loadRequests()]))
               </option>
             </select>
           </div>
+          <label class="flex items-start gap-3 text-sm text-gray-700">
+            <input v-model="form.is_private" type="checkbox" class="mt-0.5 rounded text-green-600">
+            <span>
+              Private: invite only
+              <span class="block text-xs text-gray-500">Hidden from everyone but its members, who join with an invite link. The link appears in the list below and on the community's page for its admins.</span>
+            </span>
+          </label>
           <fieldset>
             <legend class="block text-sm font-medium text-gray-700 mb-1">
               Useful links
@@ -385,7 +413,14 @@ onMounted(() => Promise.all([loadCommunities(), loadRequests()]))
           <template v-for="community in communities" :key="community.id">
             <tr class="hover:bg-gray-50">
               <td class="px-6 py-4 text-sm font-medium text-gray-900">
+                <span v-if="community.is_private" aria-label="Private">🔒</span>
                 {{ community.name }}
+                <div v-if="community.is_private && community.invite_code" class="mt-1 text-xs font-normal text-gray-500 break-all">
+                  {{ inviteUrl(community.invite_code) }}
+                  <button type="button" class="ml-1 text-green-600 hover:text-green-700" @click="renewInvite(community)">
+                    New link
+                  </button>
+                </div>
               </td>
               <td class="px-6 py-4 text-sm text-gray-500 hidden sm:table-cell">
                 {{ community.slug }}

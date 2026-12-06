@@ -15,7 +15,11 @@ const unconfirmed = ref(false)
 const resent = ref(false)
 
 watch(user, (val) => {
-  if (val) { navigateTo('/dashboard') }
+  if (val) {
+    // Back to an invite link opened before signing in, if there was one.
+    const invite = import.meta.client ? takePendingInvite() : null
+    navigateTo(invite ? `/join/${invite}` : '/dashboard')
+  }
 }, { immediate: true })
 
 async function handleLogin() {

@@ -13,6 +13,13 @@ export function communityFields(body: Record<string, any>) {
     parent_community_id: body.parent_community_id || null,
   }
 
+  if (body.is_private !== undefined) {
+    if (typeof body.is_private !== 'boolean') {
+      throw createError({ statusCode: 400, message: 'Private must be on or off.' })
+    }
+    fields.is_private = body.is_private
+  }
+
   if (body.native_species_ids !== undefined) {
     const ids = body.native_species_ids
     if (!Array.isArray(ids) || !ids.every(id => typeof id === 'string' && UUID.test(id))) {

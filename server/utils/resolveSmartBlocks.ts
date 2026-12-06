@@ -35,6 +35,7 @@ async function renderCommunitiesCarousel(event: H3Event) {
   const { data } = await client
     .from('communities')
     .select('name, slug, description')
+    .eq('is_private', false)
     .order('name')
     .limit(6)
 
