@@ -14,6 +14,7 @@ interface Feed {
     canPost: boolean
     isPrivate: boolean
     inviteCode: string | null
+    canRenewInvite: boolean
     usefulLinks: { label: string, url: string }[]
     nativeTrees: { from: string | null, species: { id: string, name: string, scientificName: string }[] } | null
   } | null
@@ -148,6 +149,19 @@ const inviteUrl = computed(() => feed.value?.community?.inviteCode
   ? `${origin}/join/${feed.value.community.inviteCode}`
   : '')
 const inviteCopied = ref(false)
+async function renewInvite() {
+  const community = feed.value?.community
+  // eslint-disable-next-line no-alert -- the old link stops working
+  if (!community || !confirm('Make a new invite link? The current link will stop working, so anyone who hasn\'t joined yet will need the new one.')) { return }
+  try {
+    const { code } = await $fetch<{ code: string }>(`/api/dashboard/communities/${community.id}/invite`, { method: 'POST' })
+    community.inviteCode = code
+  }
+  catch (e: any) {
+    error.value = e.data?.message || 'Could not make a new link'
+  }
+}
+
 async function copyInvite() {
   try {
     await navigator.clipboard.writeText(inviteUrl.value)
@@ -363,6 +377,9 @@ onMounted(loadFeed)
                 {{ inviteCopied ? 'Copied' : 'Copy' }}
               </button>
             </div>
+            <button v-if="feed.community.canRenewInvite" type="button" class="mt-3 text-xs text-amber-800 hover:text-amber-900 underline" @click="renewInvite">
+              Make a new link (stops this one working)
+            </button>
           </section>
 
           <section v-if="feed.competitions?.length || feed.community.canPost" class="bg-white rounded-2xl border border-gray-200 p-5">

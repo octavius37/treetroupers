@@ -48,7 +48,7 @@ function addTeam() {
       </div>
     </div>
     <p class="text-xs text-gray-500 -mt-3">
-      Approved trees planted between these dates count, when a team member logs them for this community.
+      Trees planted, donated or earned between these dates count once approved, when a team member logs them for this community.
     </p>
 
     <div>

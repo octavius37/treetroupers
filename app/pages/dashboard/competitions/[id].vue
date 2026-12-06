@@ -195,7 +195,7 @@ async function remove() {
               </li>
             </ol>
             <p class="text-xs text-gray-500 mt-5">
-              Counts approved trees planted between the start and end dates, logged by a team's members for {{ competition.community.name }}.
+              Counts approved trees, planted, donated or earned between the start and end dates, that a team's members logged for {{ competition.community.name }}.
               Trees wait for an admin to check them, so totals can rise after the end date.
             </p>
           </section>

@@ -113,6 +113,7 @@ export default defineEventHandler(async (event) => {
 
   const allCommunities = communitiesRes.data ?? []
   const myIds = new Set((membershipsRes.data ?? []).map(m => m.community_id))
+  const myRoles = new Map((membershipsRes.data ?? []).map(m => [m.community_id, m.role]))
   const viewer: Viewer = {
     id: profile.id,
     isSiteAdmin: profile.role === 'admin',
@@ -221,6 +222,8 @@ export default defineEventHandler(async (event) => {
       canPost,
       isPrivate: community.is_private,
       inviteCode: (inviteRes.data as { code: string } | null)?.code ?? null,
+      // Moderators see the link; only admins can replace it.
+      canRenewInvite: community.is_private && (viewer.isSiteAdmin || myRoles.get(community.id) === 'admin'),
       usefulLinks,
       nativeTrees: nativeSource
         ? {

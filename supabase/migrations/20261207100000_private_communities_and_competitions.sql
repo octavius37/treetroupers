@@ -10,8 +10,9 @@
 -- 3. Community requests can ask for a private community.
 -- 4. Competitions inside a community: dates, an optional sponsor and prize,
 --    and teams (classes, streets) that members pick. The standings count the
---    team members' approved planted trees, logged for the community or one
---    inside it, planted between the start and end dates.
+--    team members' approved trees, planted, donated or earned, by quantity,
+--    logged for the community or one inside it and dated between the start
+--    and end dates.
 
 -- 1. ---------------------------------------------------------------------------
 alter table public.communities
@@ -206,10 +207,10 @@ alter table public.competitions enable row level security;
 alter table public.competition_teams enable row level security;
 alter table public.competition_entries enable row level security;
 
--- Each team's approved planted trees in the competition, by quantity: trees
--- its members logged for the competition's community or one inside it,
--- planted between the start and end dates (inclusive). One json array,
--- biggest first.
+-- Each team's approved trees in the competition (planted, donated and earned),
+-- by quantity: trees its members logged for the competition's community or one
+-- inside it, dated between the start and end dates (inclusive). One json
+-- array, biggest first.
 create or replace function public.competition_standings(p_competition_id uuid)
 returns json
 language sql
@@ -237,7 +238,6 @@ as $$
         cross join comp
         where e.team_id = t.id
           and tr.review_status = 'approved'
-          and tr.source = 'planted'
           and tr.community_id in (select id from scope)
           and (tr.planted_at at time zone 'UTC')::date between comp.starts_on and comp.ends_on
       ), 0) as trees

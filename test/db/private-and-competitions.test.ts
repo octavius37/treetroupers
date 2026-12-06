@@ -2,6 +2,7 @@ import type { User } from '@supabase/supabase-js'
 import type { Tables } from '~/types/database.types'
 import { randomUUID } from 'node:crypto'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import renewInvite from '~~/server/api/dashboard/communities/[id]/invite.post'
 import createCompetition from '~~/server/api/dashboard/competitions.post'
 import getCompetition from '~~/server/api/dashboard/competitions/[id].get'
 import chooseTeam from '~~/server/api/dashboard/competitions/[id]/team.put'
@@ -131,6 +132,24 @@ describe('private communities', () => {
     const result = await feed(createTestEvent())
     expect(result.community?.inviteCode).toBe(code)
   })
+  it('lets the community\'s admin, and nobody else in it, make a new invite link', async () => {
+    setRouterParams({ id: school })
+
+    as(outsider)
+    expect((await captureError(() => renewInvite(createTestEvent()))).statusCode).toBe(404)
+    as(pupil) // a member, not an admin
+    expect((await captureError(() => renewInvite(createTestEvent()))).statusCode).toBe(403)
+
+    as(teacher)
+    const { code: fresh } = await renewInvite(createTestEvent())
+    expect(fresh).toMatch(/^[a-z0-9]{12}$/)
+    expect(fresh).not.toBe(code)
+
+    // The old link no longer works.
+    as(outsider)
+    setRequestBody({ code })
+    expect((await captureError(() => join(createTestEvent()))).statusCode).toBe(404)
+  })
 })
 
 describe('competitions', () => {
@@ -197,14 +216,15 @@ describe('competitions', () => {
     expect(await chooseTeam(createTestEvent())).toEqual({ teamId: b!.id })
   })
 
-  it('counts each team\'s approved planted trees in the community during the dates', async () => {
-    // Team 5A (teacher): 3 trees count.
+  it('counts each team\'s approved trees in the community during the dates', async () => {
+    // Team 5A (teacher): 9 trees count.
     await logTree(teacher, { quantity: 1 })
     await logTree(teacher, { quantity: 2, community_id: classroom }) // inside the school counts
     await logTree(teacher, { review_status: 'pending' }) // not approved yet
     await logTree(teacher, { community_id: city }) // outside the competition's community
     await logTree(teacher, { planted_at: new Date(Date.now() - 20 * 86_400_000).toISOString() }) // before the start
-    await logTree(teacher, { source: 'donated', quantity: 50, location: null }) // donated trees don't count
+    await logTree(teacher, { source: 'donated', quantity: 4, location: null }) // donated trees count, by quantity
+    await logTree(teacher, { source: 'earned', quantity: 2, location: null }) // and earned ones
     // Team 5B (pupil): 1 tree.
     await logTree(pupil, {})
 
@@ -212,7 +232,7 @@ describe('competitions', () => {
     setRouterParams({ id: competitionId })
     const result = await getCompetition(createTestEvent())
     expect(result.standings).toEqual([
-      { teamId: teams[0]!.id, name: '5A', members: 1, trees: 3 },
+      { teamId: teams[0]!.id, name: '5A', members: 1, trees: 9 },
       { teamId: teams[1]!.id, name: '5B', members: 1, trees: 1 },
     ])
     expect(result.myTeamId).toBe(teams[1]!.id)

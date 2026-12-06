@@ -964,8 +964,10 @@ auto-imports them; stub the ones that touch auth per test.
   per account so codes can't be guessed). Codes live in `community_invites`
   (no policies) and are made by `ensure_community_invite()`, when a community
   is saved as private, when a private community request is approved, or
-  renewed from `/cms/communities` ("New link", which stops the old one). The
-  community's admins see the link on its page. A link opened while signed out
+  renewed ("New link", which stops the old one) by site admins on
+  `/cms/communities` or by the community's admins on its page
+  (`POST /api/dashboard/communities/:id/invite`). Its moderators see the link
+  too, but can't renew it. A link opened while signed out
   is kept in `localStorage` (`app/utils/pendingInvite.ts`) and followed after
   signing in.
 - **Competitions** (`competitions`, `competition_teams`,
@@ -973,8 +975,9 @@ auto-imports them; stub the ones that touch auth per test.
   community's admins and moderators, or site admins (`canOrganise`), from
   `/dashboard/competitions/new` and the competition page. Members of the
   community pick one team each. `competition_standings()` counts each team's
-  members' **approved planted** trees logged for the community or one inside
-  it, with `planted_at` between the start and end dates. Prize and sponsor are
+  members' **approved** trees, planted, donated and earned, by quantity,
+  logged for the community or one inside it, with `planted_at` between the
+  start and end dates. Prize and sponsor are
   free text; prizes are handled by organisers, as the terms say.
 
 ### Legal pages, account deletion and SEO
