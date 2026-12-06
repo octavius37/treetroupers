@@ -229,10 +229,10 @@ from community_regions r, (values
     {"label": "Trees and woodlands (Mayor of London)", "url": "https://www.london.gov.uk/programmes-strategies/environment-and-climate-change/parks-green-spaces-and-biodiversity/trees-and-woodlands"}
   ]'::jsonb),
   ('new-york', '[
-    {"label": "Street tree planting (NYC Parks)", "url": "https://www.nycgovparks.org/trees/street-tree-planting"}
+    {"label": "Street trees in New York (NYC Parks)", "url": "https://www.nycgovparks.org/trees/street-tree-planting"}
   ]'::jsonb),
   ('brisbane', '[
-    {"label": "Free Native Plants program (Brisbane City Council)", "url": "https://www.brisbane.qld.gov.au/clean-and-green/green-home-and-community/sustainable-gardening/free-native-plants-program"}
+    {"label": "Free Native Plants program (Brisbane City Council)", "url": "https://www.brisbane.qld.gov.au/environment-and-water/plants--trees-and-gardening/free-native-plants-program"}
   ]'::jsonb)
 ) as l(region, links)
 where r.id = c.id and r.region = l.region and c.useful_links = '[]'::jsonb;
