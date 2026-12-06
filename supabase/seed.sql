@@ -419,21 +419,3 @@ insert into public.reward_redemptions (profile_id, reward_id, status)
 values
   ('00000000-0000-4000-b000-000000000002', '00000000-0000-4000-f000-000000000001', 'fulfilled');
 
--- CMS pages ----------------------------------------------------------------
--- Nav hierarchy + a draft, so the nav query and status filter both have
--- something to exercise.
-
-insert into public.pages (id, title, slug, content, status, nav_order, show_in_nav, parent_id)
-values
-  ('00000000-0000-4000-0a00-000000000001', 'About', 'about',
-   '<h1>About tree troupers</h1><p>We help neighbours plant and track trees together.</p>',
-   'published', 1, true, null),
-  ('00000000-0000-4000-0a00-000000000002', 'Our Mission', 'our-mission',
-   '<h1>Our Mission</h1><p>A million community-planted trees.</p>',
-   'published', 1, true, '00000000-0000-4000-0a00-000000000001'),
-  ('00000000-0000-4000-0a00-000000000003', 'Get Involved', 'get-involved',
-   '<h1>Get Involved</h1><p>Join a troupe near you.</p>',
-   'published', 2, true, null),
-  ('00000000-0000-4000-0a00-000000000004', 'Press Kit', 'press-kit',
-   '<h1>Press Kit</h1><p>Draft — not yet public.</p>',
-   'draft', 3, false, null);

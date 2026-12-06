@@ -571,9 +571,15 @@ flush-left.
 
 Edit them like any other component. Two consequences worth knowing:
 
-- **Nav links for these pages are static**, in `AppHeader.staticLinks`. Adding a
-  code page means adding its link there. `useNavPages()` / `/api/public/nav`
-  still work and still drive nav entries for CMS-authored pages.
+- **The site menu is defined only in code**, in `navItems` in `AppHeader.vue`.
+  Adding a page to the menu means adding its link there. CMS pages never add
+  themselves: `useNavPages()`, `buildNavTree` and `/api/public/nav`, which used
+  to append every published page with `show_in_nav`, were removed in December
+  2026, along with the page editor's "Show in menu bar", parent-page and
+  menu-order settings. The `pages.show_in_nav`, `parent_id` and `nav_order`
+  columns are kept and still saved unchanged, but nothing reads them. The
+  "About" and "Get Involved" menu items people saw on local copies came from
+  demo pages in `seed.sql`, now removed.
 - **The two former "smart blocks" are components**: `StatsCounter.vue` and
   `CommunitiesCarousel.vue`, backed by `/api/public/stats` and
   `/api/public/communities`. `resolveSmartBlocks()` is still used by the
