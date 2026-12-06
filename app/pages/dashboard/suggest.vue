@@ -53,13 +53,14 @@ function pick(point: Point) {
   error.value = ''
 }
 
-function useMyLocation() {
-  if (!navigator.geolocation) { return }
-  navigator.geolocation.getCurrentPosition((pos) => {
-    const point = { lat: pos.coords.latitude, lng: pos.coords.longitude }
+const { locate, locating, error: locationError } = useCurrentLocation()
+
+async function useMyLocation() {
+  const point = await locate()
+  if (point) {
     pending.value = point
     focus.value = point
-  })
+  }
 }
 
 function cancel() {
@@ -101,7 +102,7 @@ async function remove(id: string) {
   <div>
     <div class="mb-8">
       <h1 class="text-2xl font-bold text-gray-900">
-        Suggest a Planting Spot
+        Suggest a planting spot
       </h1>
       <p class="text-gray-600 mt-1">
         Know somewhere that could use a tree? Click the map to mark it for the community.
@@ -130,9 +131,12 @@ async function remove(id: string) {
         <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-300 border-2 border-amber-700" /> Suggested spot</span>
         <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-500 border-2 border-amber-700" /> Your suggestion</span>
         <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-green-600" /> Planted tree</span>
-        <button type="button" class="ml-auto text-green-600 hover:text-green-700 font-medium" @click="useMyLocation">
-          📍 Use my location
+        <button type="button" class="ml-auto text-green-600 hover:text-green-700 font-medium disabled:opacity-50" :disabled="locating" @click="useMyLocation">
+          {{ locating ? 'Finding your location...' : '📍 Use my location' }}
         </button>
+        <p v-if="locationError" class="w-full text-sm text-amber-700" role="alert">
+          {{ locationError }}
+        </p>
       </div>
     </div>
 

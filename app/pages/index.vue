@@ -38,13 +38,13 @@ const route = useRoute()
     <section class="py-20 px-4">
       <div class="max-w-4xl mx-auto">
         <h2 class="text-3xl font-bold text-gray-900 text-center mb-6">
-          Our Mission
+          Our mission
         </h2>
         <p class="text-lg text-gray-600 max-w-3xl mx-auto leading-relaxed text-center mb-12">
-          tree troupe connects communities around the world to plant, track, and celebrate trees together. We believe that collective action starts locally — one tree, one neighbourhood, one community at a time.
+          At tree troupe, we connect communities around the world to plant, track, and celebrate trees together. We believe that collective action starts locally — one tree, one neighbourhood, one community at a time.
         </p>
         <h3 class="text-xl font-semibold text-gray-900 mb-3">
-          The Climate Emergency
+          The climate emergency
         </h3>
         <p class="text-gray-600 leading-relaxed mb-8">
           It is difficult to overstate the seriousness of the climate crisis and the urgency of taking action to mitigate its effects. The burning of fossil fuels is driving unprecedented and accelerating changes in the Earth's climate system, with the critical 1.5°C global temperature increase threshold breached in 2024. Without immediate and deep emissions cuts, the long-term average is likely to surpass 1.5°C within this decade, posing direct threats to human well-being and planetary health: more frequent extreme weather events, rising sea levels, serious disruption to ecosystems and biodiversity, and widespread risks to food and water security.
@@ -52,7 +52,7 @@ const route = useRoute()
         <div class="grid md:grid-cols-2 gap-10 items-center">
           <div>
             <h3 class="text-xl font-semibold text-gray-900 mb-3">
-              Harnessing Climate Helplessness
+              Harnessing climate helplessness
             </h3>
             <p class="text-gray-600 leading-relaxed mb-4">
               Many people do not just worry about climate change — they feel a sense of helplessness about their ability to change the status quo. A substantial proportion of people believe governments are failing to respond adequately, but also that they are personally doing too little to address climate change.
@@ -61,7 +61,7 @@ const route = useRoute()
               Enter tree troupe.
             </p>
             <p class="text-gray-600 leading-relaxed mb-4">
-              tree troupe allows individuals to maximize and collate scaleable personal actions that can meaningfully influence the trajectory of the climate crisis. tree troupers harness collective helplessness to drive climate ambition. tree troupe is founded on three key tenets:
+              With tree troupe, individuals can maximize and collate scaleable personal actions that can meaningfully influence the trajectory of the climate crisis. Together, tree troupers harness collective helplessness to drive climate ambition. We're founded on three key tenets:
             </p>
             <!-- list-decimal and my-4 are added here: the source CMS markup relied
                  on the .tt-page-content stylesheet for its numbering and vertical
@@ -85,13 +85,13 @@ const route = useRoute()
     <section class="py-10 px-4 bg-gray-50">
       <div class="max-w-7xl mx-auto">
         <h2 class="text-3xl font-bold text-gray-900 text-center mb-12">
-          How It Works
+          How it works
         </h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div class="text-center p-8">
             <ImageSlot src="/images/home-how-community.webp" alt="River winding through a valley at sunset" class="h-40 w-full rounded-lg object-cover mb-4" />
             <h3 class="text-xl font-semibold text-gray-900 mb-3">
-              Join a Community
+              Join a community
             </h3>
             <p class="text-gray-600">
               Find or create a local tree troupe in your area and connect with fellow planters.
@@ -100,7 +100,7 @@ const route = useRoute()
           <div class="text-center p-8">
             <ImageSlot src="/images/home-how-plant-log.webp" alt="Mountain peak framed by pine trees" class="h-40 w-full rounded-lg object-cover mb-4" />
             <h3 class="text-xl font-semibold text-gray-900 mb-3">
-              Plant &amp; Log Trees
+              Plant &amp; log trees
             </h3>
             <p class="text-gray-600">
               Plant a tree and log it with a photo and GPS location to add it to our global map.
@@ -109,7 +109,7 @@ const route = useRoute()
           <div class="text-center p-8">
             <ImageSlot src="/images/home-how-celebrate.webp" alt="Bird perched atop a tree at sunset" class="h-40 w-full rounded-lg object-cover mb-4" />
             <h3 class="text-xl font-semibold text-gray-900 mb-3">
-              Earn &amp; Celebrate
+              Earn &amp; celebrate
             </h3>
             <p class="text-gray-600">
               Earn points for every tree once it's approved, climb the leaderboard and unlock rewards.
@@ -154,10 +154,10 @@ const route = useRoute()
         </p>
         <div class="flex flex-col sm:flex-row gap-4 justify-center">
           <NuxtLink to="/register" class="bg-white text-green-700 px-8 py-3 rounded-full font-medium hover:bg-green-50 transition-colors">
-            Get Started
+            Get started
           </NuxtLink>
           <NuxtLink to="/what-can-i-do" class="border-2 border-white text-white px-8 py-3 rounded-full font-medium hover:bg-green-700 transition-colors">
-            Learn More
+            Learn more
           </NuxtLink>
         </div>
       </div>

@@ -120,8 +120,12 @@ version, so re-check auth and SSR afterwards.
   `config.toml`, run `supabase stop` then `supabase start`: a plain `start`
   reuses the running auth container and keeps the old settings.
 - **The name is "tree troupe", lowercase, everywhere**, including page titles
-  (`titleTemplate: '%s · tree troupe'`), emails, legal pages and the start of a
-  sentence; a member without a display name is "A tree trouper".
+  (`titleTemplate: '%s · tree troupe'`), emails and legal pages; a member
+  without a display name is "A tree trouper". Don't start a sentence with it:
+  rephrase ("At tree troupe, we…", "We run tree troupe…").
+- **Sentence case for all UI text**: headings, buttons, menus, labels and page
+  titles ("Plant a tree", "Tree map", "Save changes"). Proper nouns keep their
+  capitals, and so do badge and reward names, which are names.
 - **Styling**: Tailwind utility classes. Primary colour is `green-600`. Design is clean/white with rounded elements and green accents, matching the original Squarespace site aesthetic.
 - **Dashboard routes** are protected by the `auth` middleware and use the `dashboard` layout (sidebar + mobile bottom nav).
 - **Public routes** use the `default` layout (header + footer).
@@ -951,6 +955,21 @@ is true: submitting mid-upload saves the tree without its photo. On submit,
 `trees.post.ts` stores the URL as the one element of `trees.photo_urls` (plural
 in the schema, since `tree_updates` can hold several; these forms only ever send
 one).
+
+**Logging rules shared by the three forms** (`plant.vue`, `plant-donated.vue`,
+`plant-earned.vue`), each also enforced by `trees.post.ts`:
+
+- **Only the last 3 months count**: `LOG_WINDOW_MONTHS` and `earliestLogDate()`
+  in `shared/utils/treeLogRules.ts` set the date input's `min`, and the endpoint
+  refuses older dates (400), with a day's grace for time zones.
+- **"I did this myself"**: `HonestyCheck.vue` must be ticked before submitting,
+  and the endpoint refuses a body without `confirmed: true`.
+- **Location** (planted trees) is picked by tapping a map
+  (`LocationPicker.client.vue`) or with "Use my current location", which goes
+  through `useCurrentLocation()`. That composable reports refused permission,
+  location services being off and timeouts as readable messages; the browser's
+  geolocation call is silent without an error callback, which is why the button
+  used to seem to do nothing. The suggest page uses it too.
 
 **A photo is required on every log**, because it is the proof an admin reviews
 (see "Tree log review" below). `trees.post.ts` refuses a log with no

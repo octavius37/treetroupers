@@ -53,7 +53,7 @@ onMounted(async () => {
   <div>
     <div class="mb-8">
       <h1 class="text-2xl font-bold text-gray-900">
-        Tree Map
+        Tree map
       </h1>
       <p class="text-gray-600 mt-1">
         Explore all trees planted by the community.

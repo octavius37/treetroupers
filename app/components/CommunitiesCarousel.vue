@@ -22,7 +22,7 @@ const { data: communities } = await useFetch<Community[]>('/api/public/communiti
   <section v-else class="py-16 px-4 bg-gray-50">
     <div class="max-w-7xl mx-auto">
       <h2 class="text-3xl font-bold text-gray-900 text-center mb-12">
-        Active Communities
+        Active communities
       </h2>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <div

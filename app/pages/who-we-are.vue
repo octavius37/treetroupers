@@ -1,7 +1,7 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'default' })
 
-useHead({ title: 'Who We Are' })
+useHead({ title: 'Who we are' })
 useSeoMeta({ description: 'Meet the tree troupe team, based in The Hague, and why we started a community for tree planters.' })
 </script>
 
@@ -16,7 +16,7 @@ useSeoMeta({ description: 'Meet the tree troupe team, based in The Hague, and wh
       <div class="absolute inset-0 bg-green-950 opacity-50" />
       <div class="relative z-10 flex items-center justify-center h-full px-6">
         <h1 class="text-4xl md:text-5xl text-white text-center font-bold">
-          Who We Are
+          Who we are
         </h1>
       </div>
     </section>
@@ -24,13 +24,13 @@ useSeoMeta({ description: 'Meet the tree troupe team, based in The Hague, and wh
     <section class="py-16 px-4">
       <div class="max-w-3xl mx-auto">
         <p class="text-xl text-gray-600 leading-relaxed mb-10">
-          tree troupe was born from a simple idea: that planting trees together is one of the most powerful things a community can do for the planet — and for each other.
+          We started tree troupe from a simple idea: that planting trees together is one of the most powerful things a community can do for the planet — and for each other.
         </p>
 
         <div class="grid md:grid-cols-2 gap-10 items-center mb-12">
           <div>
             <h2 class="text-2xl font-bold text-gray-900 mb-4">
-              Our Story
+              Our story
             </h2>
             <p class="text-gray-600 leading-relaxed mb-4">
               We started as a small group of neighbours who wanted to do something tangible about climate change. We quickly realised that the act of planting trees together created something beyond environmental impact — it built real community connections.
@@ -47,7 +47,7 @@ useSeoMeta({ description: 'Meet the tree troupe team, based in The Hague, and wh
         </div>
 
         <h2 class="text-2xl font-bold text-gray-900 text-center mb-10">
-          Our Team
+          Our team
         </h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
           <div class="text-center">
@@ -80,12 +80,12 @@ useSeoMeta({ description: 'Meet the tree troupe team, based in The Hague, and wh
         </div>
 
         <h2 class="text-2xl font-bold text-gray-900 text-center mb-10">
-          Our Values
+          Our values
         </h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div class="bg-green-50 rounded-xl p-6">
             <h3 class="font-semibold text-gray-900 mb-2">
-              Community First
+              Community first
             </h3>
             <p class="text-gray-600 text-sm">
               Real change happens when people come together. We build tools that strengthen local communities.
@@ -109,7 +109,7 @@ useSeoMeta({ description: 'Meet the tree troupe team, based in The Hague, and wh
           </div>
           <div class="bg-green-50 rounded-xl p-6">
             <h3 class="font-semibold text-gray-900 mb-2">
-              Long-term Thinking
+              Long-term thinking
             </h3>
             <p class="text-gray-600 text-sm">
               Trees grow for decades. We're building something that lasts, not a quick fix.
@@ -135,10 +135,10 @@ useSeoMeta({ description: 'Meet the tree troupe team, based in The Hague, and wh
         </p>
         <div class="flex flex-col sm:flex-row gap-4 justify-center">
           <NuxtLink to="/register" class="bg-white text-green-700 px-8 py-3 rounded-full font-medium hover:bg-green-50 transition-colors">
-            Get Started
+            Get started
           </NuxtLink>
           <NuxtLink to="/what-can-i-do" class="border-2 border-white text-white px-8 py-3 rounded-full font-medium hover:bg-green-700 transition-colors">
-            Learn More
+            Learn more
           </NuxtLink>
         </div>
       </div>

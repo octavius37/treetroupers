@@ -92,7 +92,7 @@ onMounted(load)
   <div>
     <div class="mb-8">
       <h1 class="text-2xl font-bold text-gray-900">
-        Community Posts
+        Community posts
       </h1>
       <p class="text-gray-600 mt-1">
         Post events and news to a community's feed. A post to a community also shows in the communities inside it.

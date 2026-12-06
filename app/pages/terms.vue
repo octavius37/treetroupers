@@ -16,7 +16,7 @@ const UPDATED = '12 November 2026'
     </p>
 
     <p class="mb-6">
-      tree troupe is a free community platform for logging and celebrating trees. By creating an account you
+      Welcome to tree troupe, a free community platform for logging and celebrating trees. By creating an account you
       agree to these terms. Questions? Email
       <a href="mailto:treetroupe@protonmail.com" class="text-green-700 underline">treetroupe@protonmail.com</a>.
     </p>
@@ -75,7 +75,7 @@ const UPDATED = '12 November 2026'
       The service and our liability
     </h2>
     <p class="mb-4">
-      tree troupe is free and run by volunteers. It isn't a company or a registered organisation. We provide it
+      We run tree troupe for free, as volunteers. It isn't a company or a registered organisation. We provide it
       "as is" and "as available": we'll do our best to keep it running and your data safe, but we can't promise
       it will always be available, accurate or error-free, and we may change or stop it at any time.
     </p>

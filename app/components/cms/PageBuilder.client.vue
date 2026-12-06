@@ -194,15 +194,15 @@ onMounted(() => {
 
   // Custom smart blocks (community-specific)
   editor.value.BlockManager.add('stats-counter', {
-    label: blockLabel('📊', 'Stats Counter'),
-    category: 'Smart Blocks',
-    content: smartBlockMarkerHtml('stats-counter', 'Stats Counter', 'Shows live tree, community & member counts'),
+    label: blockLabel('📊', 'Stats counter'),
+    category: 'Smart blocks',
+    content: smartBlockMarkerHtml('stats-counter', 'Stats counter', 'Shows live tree, community & member counts'),
   })
 
   editor.value.BlockManager.add('communities-carousel', {
     label: blockLabel('🌳', 'Communities'),
-    category: 'Smart Blocks',
-    content: smartBlockMarkerHtml('communities-carousel', 'Communities Carousel', 'Shows active communities from Supabase'),
+    category: 'Smart blocks',
+    content: smartBlockMarkerHtml('communities-carousel', 'Communities carousel', 'Shows active communities from Supabase'),
   })
 
   // Pre-styled section presets to bootstrap pages
@@ -224,7 +224,7 @@ onMounted(() => {
       <div class="max-w-3xl mx-auto text-center">
         <h2 class="text-3xl font-bold text-white mb-6">Ready to make a difference?</h2>
         <p class="text-green-100 text-lg mb-8">Join us and start planting trees today.</p>
-        <a href="/register" class="inline-block bg-white text-green-700 px-8 py-3 rounded-full font-medium hover:bg-green-50 transition-colors">Get Started</a>
+        <a href="/register" class="inline-block bg-white text-green-700 px-8 py-3 rounded-full font-medium hover:bg-green-50 transition-colors">Get started</a>
       </div>
     </section>`,
   })
@@ -678,7 +678,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   height: 24px !important;
   fill: #6b7280;
 }
-/* My custom HTML labels (Smart Blocks, Sections) */
+/* My custom HTML labels (Smart blocks, Sections) */
 .gjs-tt-block-tile {
   display: flex;
   flex-direction: column;

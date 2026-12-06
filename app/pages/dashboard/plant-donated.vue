@@ -20,8 +20,9 @@ const form = reactive({
   species_id: '',
   quantity: 1,
   notes: '',
-  planted_at: new Date().toISOString().split('T')[0],
+  planted_at: todayDate(),
   photo_url: null as string | null,
+  confirmed: false,
 })
 
 onMounted(async () => {
@@ -51,8 +52,9 @@ function resetForm() {
   form.species_id = ''
   form.quantity = 1
   form.notes = ''
-  form.planted_at = new Date().toISOString().split('T')[0]
+  form.planted_at = todayDate()
   form.photo_url = null
+  form.confirmed = false
   success.value = false
 }
 
@@ -71,6 +73,7 @@ async function handleSubmit() {
         quantity: form.quantity,
         notes: form.notes,
         planted_at: form.planted_at,
+        confirmed: form.confirmed,
         photo_url: form.photo_url,
       },
     })
@@ -87,12 +90,37 @@ async function handleSubmit() {
   <div>
     <div class="mb-8">
       <h1 class="text-2xl font-bold text-gray-900">
-        Donate a Tree
+        Donate a tree
       </h1>
       <p class="text-gray-600 mt-1">
-        Log a tree planted on your behalf through a donation.
+        Donate to a tree-planting organisation, then log your donation here to earn points. We don't take donations ourselves: your money goes straight to the organisation.
       </p>
     </div>
+
+    <section v-if="!success" class="max-w-lg mb-8 bg-white border border-gray-200 rounded-xl p-5">
+      <h2 class="font-semibold text-gray-900">
+        Where can I donate?
+      </h2>
+      <p class="text-sm text-gray-600 mt-1">
+        Some organisations we recommend.
+        <NuxtLink to="/global-tree-planting-organizations" class="text-green-700 underline">
+          Why these?
+        </NuxtLink>
+      </p>
+      <ul class="mt-3 flex flex-wrap gap-2">
+        <li v-for="org in PLANTING_ORGANISATIONS" :key="org.name">
+          <a
+            :href="org.href"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-block px-3 py-1.5 rounded-full text-sm font-semibold text-white hover:opacity-90"
+            :style="{ backgroundImage: `linear-gradient(135deg, ${org.mark.from}, ${org.mark.to})` }"
+          >
+            {{ org.name }} ↗
+          </a>
+        </li>
+      </ul>
+    </section>
 
     <div v-if="success" class="max-w-lg bg-green-50 border border-green-200 rounded-xl p-8 text-center">
       <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -101,7 +129,7 @@ async function handleSubmit() {
         </svg>
       </div>
       <h3 class="text-xl font-semibold text-gray-900 mb-2">
-        Donation Logged! 🌳
+        Donation logged! 🌳
       </h3>
       <p class="text-gray-600 mb-4">
         Your donation has been recorded. Once an admin has checked your photo you'll get 5 points for each tree.
@@ -111,10 +139,10 @@ async function handleSubmit() {
           class="bg-green-600 text-white px-6 py-2.5 rounded-full text-sm font-medium hover:bg-green-700 transition-colors"
           @click="resetForm"
         >
-          Log Another
+          Log another
         </button>
         <NuxtLink to="/dashboard" class="border border-gray-300 text-gray-700 px-6 py-2.5 rounded-full text-sm font-medium hover:bg-gray-50 transition-colors">
-          Back to Dashboard
+          Back to dashboard
         </NuxtLink>
       </div>
     </div>
@@ -126,7 +154,7 @@ async function handleSubmit() {
 
       <!-- Donation project -->
       <div>
-        <label for="donation_project" class="block text-sm font-medium text-gray-700 mb-1">Donation Project</label>
+        <label for="donation_project" class="block text-sm font-medium text-gray-700 mb-1">Donation project</label>
         <input
           id="donation_project"
           v-model="form.donation_project"
@@ -139,7 +167,7 @@ async function handleSubmit() {
 
       <!-- Quantity -->
       <div>
-        <label for="quantity" class="block text-sm font-medium text-gray-700 mb-1">Number of Trees Donated</label>
+        <label for="quantity" class="block text-sm font-medium text-gray-700 mb-1">Number of trees donated</label>
         <input
           id="quantity"
           v-model.number="form.quantity"
@@ -153,7 +181,7 @@ async function handleSubmit() {
 
       <!-- Species -->
       <div>
-        <label for="species" class="block text-sm font-medium text-gray-700 mb-1">Kind of Tree</label>
+        <label for="species" class="block text-sm font-medium text-gray-700 mb-1">Kind of tree</label>
         <select
           id="species"
           v-model="form.species_id"
@@ -174,6 +202,12 @@ async function handleSubmit() {
       <!-- Community -->
       <div>
         <label for="community" class="block text-sm font-medium text-gray-700 mb-1">Community</label>
+        <p class="text-xs text-gray-500 mb-1.5">
+          Your local troupe. The trees count towards its totals and appear in its feed.
+          <NuxtLink to="/dashboard/communities" class="text-green-700 underline">
+            Find or join one
+          </NuxtLink>
+        </p>
         <select
           id="community"
           v-model="form.community_id"
@@ -190,21 +224,26 @@ async function handleSubmit() {
 
       <!-- Date -->
       <div>
-        <label for="planted_at" class="block text-sm font-medium text-gray-700 mb-1">Date Donated</label>
+        <label for="planted_at" class="block text-sm font-medium text-gray-700 mb-1">Date donated</label>
         <input
           id="planted_at"
           v-model="form.planted_at"
           type="date"
+          :min="earliestLogDate()"
+          :max="todayDate()"
           required
           class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition"
         >
+        <p class="text-xs text-gray-500 mt-1">
+          Logs from the last {{ LOG_WINDOW_MONTHS }} months count.
+        </p>
       </div>
 
       <!-- Photo -->
       <PhotoUpload
         v-model="form.photo_url"
         v-model:uploading="photoUploading"
-        label="Donation Confirmation"
+        label="Donation confirmation"
         hint="A receipt, certificate or confirmation screen. An admin checks it before your points are added."
         required
       />
@@ -212,6 +251,9 @@ async function handleSubmit() {
       <!-- Notes -->
       <div>
         <label for="notes" class="block text-sm font-medium text-gray-700 mb-1">Notes</label>
+        <p class="text-xs text-gray-500 mb-1.5">
+          Optional: anything you'd like to remember or tell the reviewer.
+        </p>
         <textarea
           id="notes"
           v-model="form.notes"
@@ -221,12 +263,14 @@ async function handleSubmit() {
         />
       </div>
 
+      <HonestyCheck v-model="form.confirmed" action="donated" />
+
       <button
         type="submit"
-        :disabled="submitting || photoUploading || !form.photo_url"
+        :disabled="submitting || photoUploading || !form.photo_url || !form.confirmed"
         class="w-full bg-green-600 text-white py-3 rounded-full font-medium hover:bg-green-700 transition-colors disabled:opacity-50"
       >
-        {{ submitting ? 'Saving...' : 'Log This Donation' }}
+        {{ submitting ? 'Saving...' : 'Log this donation' }}
       </button>
     </form>
   </div>

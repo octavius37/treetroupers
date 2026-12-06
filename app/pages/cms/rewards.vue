@@ -147,7 +147,7 @@ onMounted(() => Promise.all([loadRewards(), loadClaims()]))
         class="bg-green-600 text-white px-5 py-2.5 rounded-full text-sm font-medium hover:bg-green-700 transition-colors"
         @click="openCreate"
       >
-        + New Reward
+        + New reward
       </button>
     </div>
 
@@ -192,7 +192,7 @@ onMounted(() => Promise.all([loadRewards(), loadClaims()]))
       <div class="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
         <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
           <h2 class="font-semibold text-gray-900">
-            {{ editingId ? 'Edit Reward' : 'New Reward' }}
+            {{ editingId ? 'Edit reward' : 'New reward' }}
           </h2>
           <button class="text-gray-400 hover:text-gray-600" @click="closeForm">
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -223,7 +223,7 @@ onMounted(() => Promise.all([loadRewards(), loadClaims()]))
             />
           </div>
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Points Required</label>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Points required</label>
             <input
               v-model.number="form.points_required"
               type="number"

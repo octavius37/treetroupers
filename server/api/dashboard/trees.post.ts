@@ -25,6 +25,11 @@ export default defineEventHandler(async (event) => {
   }
   const photoUrl = body.photo_url
 
+  // The "I did this myself" box on every form.
+  if (body.confirmed !== true) {
+    throw createError({ statusCode: 400, message: 'Please confirm that you did this yourself' })
+  }
+
   const source = body.source === 'donated' || body.source === 'earned' ? body.source : 'planted'
   // A planted log is one tree; a missing quantity means one.
   const parsed = Number.parseInt(body.quantity, 10)
@@ -51,6 +56,10 @@ export default defineEventHandler(async (event) => {
     const date = new Date(body.planted_at)
     if (Number.isNaN(date.getTime())) { throw createError({ statusCode: 400, message: 'That date isn\'t valid' }) }
     if (date.getTime() > Date.now() + FUTURE_GRACE_MS) { throw createError({ statusCode: 400, message: 'The date can\'t be in the future' }) }
+    // Only logs from the last LOG_WINDOW_MONTHS count; a day's grace, as above.
+    if (date.toISOString().slice(0, 10) < earliestLogDate(new Date(Date.now() - FUTURE_GRACE_MS))) {
+      throw createError({ statusCode: 400, message: `Only trees from the last ${LOG_WINDOW_MONTHS} months can be logged` })
+    }
     plantedAt = body.planted_at
   }
 

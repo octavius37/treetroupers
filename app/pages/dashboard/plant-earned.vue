@@ -20,8 +20,9 @@ const form = reactive({
   species_id: '',
   quantity: 1,
   notes: '',
-  planted_at: new Date().toISOString().split('T')[0],
+  planted_at: todayDate(),
   photo_url: null as string | null,
+  confirmed: false,
 })
 
 onMounted(async () => {
@@ -51,8 +52,9 @@ function resetForm() {
   form.species_id = ''
   form.quantity = 1
   form.notes = ''
-  form.planted_at = new Date().toISOString().split('T')[0]
+  form.planted_at = todayDate()
   form.photo_url = null
+  form.confirmed = false
   success.value = false
 }
 
@@ -71,6 +73,7 @@ async function handleSubmit() {
         quantity: form.quantity,
         notes: form.notes,
         planted_at: form.planted_at,
+        confirmed: form.confirmed,
         photo_url: form.photo_url,
       },
     })
@@ -87,10 +90,16 @@ async function handleSubmit() {
   <div>
     <div class="mb-8">
       <h1 class="text-2xl font-bold text-gray-900">
-        Earn a Tree
+        Earn a tree
       </h1>
       <p class="text-gray-600 mt-1">
-        Log a tree you've earned through an app, service, or everyday task.
+        Log trees you've earned through an app, service or everyday task.
+        <NuxtLink to="/planting-trees-doing-everyday-tasks" class="text-green-700 underline">
+          Which apps plant trees?
+        </NuxtLink>
+      </p>
+      <p class="text-sm text-gray-500 mt-2 max-w-lg">
+        Tip: most apps keep a running total. You don't need to log every tree: once a month or so, log the trees you've earned since your last log, with a screenshot of the app's counter.
       </p>
     </div>
 
@@ -101,7 +110,7 @@ async function handleSubmit() {
         </svg>
       </div>
       <h3 class="text-xl font-semibold text-gray-900 mb-2">
-        Tree Logged! 🌳
+        Tree logged! 🌳
       </h3>
       <p class="text-gray-600 mb-4">
         Your earned tree has been recorded. Once an admin has checked your photo you'll get 2 points for each tree.
@@ -111,10 +120,10 @@ async function handleSubmit() {
           class="bg-green-600 text-white px-6 py-2.5 rounded-full text-sm font-medium hover:bg-green-700 transition-colors"
           @click="resetForm"
         >
-          Log Another
+          Log another
         </button>
         <NuxtLink to="/dashboard" class="border border-gray-300 text-gray-700 px-6 py-2.5 rounded-full text-sm font-medium hover:bg-gray-50 transition-colors">
-          Back to Dashboard
+          Back to dashboard
         </NuxtLink>
       </div>
     </div>
@@ -139,7 +148,7 @@ async function handleSubmit() {
 
       <!-- Quantity -->
       <div>
-        <label for="quantity" class="block text-sm font-medium text-gray-700 mb-1">Number of Trees Earned</label>
+        <label for="quantity" class="block text-sm font-medium text-gray-700 mb-1">Number of trees earned</label>
         <input
           id="quantity"
           v-model.number="form.quantity"
@@ -153,7 +162,7 @@ async function handleSubmit() {
 
       <!-- Species -->
       <div>
-        <label for="species" class="block text-sm font-medium text-gray-700 mb-1">Kind of Tree</label>
+        <label for="species" class="block text-sm font-medium text-gray-700 mb-1">Kind of tree</label>
         <select
           id="species"
           v-model="form.species_id"
@@ -174,6 +183,12 @@ async function handleSubmit() {
       <!-- Community -->
       <div>
         <label for="community" class="block text-sm font-medium text-gray-700 mb-1">Community</label>
+        <p class="text-xs text-gray-500 mb-1.5">
+          Your local troupe. The trees count towards its totals and appear in its feed.
+          <NuxtLink to="/dashboard/communities" class="text-green-700 underline">
+            Find or join one
+          </NuxtLink>
+        </p>
         <select
           id="community"
           v-model="form.community_id"
@@ -190,21 +205,26 @@ async function handleSubmit() {
 
       <!-- Date -->
       <div>
-        <label for="planted_at" class="block text-sm font-medium text-gray-700 mb-1">Date Earned</label>
+        <label for="planted_at" class="block text-sm font-medium text-gray-700 mb-1">Date earned</label>
         <input
           id="planted_at"
           v-model="form.planted_at"
           type="date"
+          :min="earliestLogDate()"
+          :max="todayDate()"
           required
           class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition"
         >
+        <p class="text-xs text-gray-500 mt-1">
+          Logs from the last {{ LOG_WINDOW_MONTHS }} months count.
+        </p>
       </div>
 
       <!-- Photo -->
       <PhotoUpload
         v-model="form.photo_url"
         v-model:uploading="photoUploading"
-        label="Earning Confirmation"
+        label="Earning confirmation"
         hint="A screenshot from the app or service showing the trees you earned. An admin checks it before your points are added."
         required
       />
@@ -212,6 +232,9 @@ async function handleSubmit() {
       <!-- Notes -->
       <div>
         <label for="notes" class="block text-sm font-medium text-gray-700 mb-1">Notes</label>
+        <p class="text-xs text-gray-500 mb-1.5">
+          Optional: anything you'd like to remember or tell the reviewer.
+        </p>
         <textarea
           id="notes"
           v-model="form.notes"
@@ -221,12 +244,14 @@ async function handleSubmit() {
         />
       </div>
 
+      <HonestyCheck v-model="form.confirmed" action="earned" />
+
       <button
         type="submit"
-        :disabled="submitting || photoUploading || !form.photo_url"
+        :disabled="submitting || photoUploading || !form.photo_url || !form.confirmed"
         class="w-full bg-green-600 text-white py-3 rounded-full font-medium hover:bg-green-700 transition-colors disabled:opacity-50"
       >
-        {{ submitting ? 'Saving...' : 'Log This Tree' }}
+        {{ submitting ? 'Saving...' : 'Log this tree' }}
       </button>
     </form>
   </div>

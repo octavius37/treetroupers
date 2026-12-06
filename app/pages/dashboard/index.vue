@@ -120,7 +120,7 @@ onMounted(async () => {
       </div>
       <div class="bg-white rounded-xl p-6 border border-gray-200">
         <div class="text-sm text-gray-500 mb-1">
-          Total Points
+          Total points
         </div>
         <div class="text-3xl font-bold text-green-600">
           {{ stats.points }}
@@ -148,7 +148,7 @@ onMounted(async () => {
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
       <NuxtLink to="/dashboard/plant" class="bg-green-600 text-white rounded-xl p-5 hover:bg-green-700 transition-colors">
         <div class="font-semibold mb-1">
-          Plant a Tree
+          Plant a tree
         </div>
         <div class="text-sm text-green-100">
           Log a new tree planting
@@ -156,7 +156,7 @@ onMounted(async () => {
       </NuxtLink>
       <NuxtLink to="/dashboard/plant-donated" class="bg-green-600 text-white rounded-xl p-5 hover:bg-green-700 transition-colors">
         <div class="font-semibold mb-1">
-          Donate a Tree
+          Donate a tree
         </div>
         <div class="text-sm text-green-100">
           Log a donated tree
@@ -164,7 +164,7 @@ onMounted(async () => {
       </NuxtLink>
       <NuxtLink to="/dashboard/plant-earned" class="bg-green-600 text-white rounded-xl p-5 hover:bg-green-700 transition-colors">
         <div class="font-semibold mb-1">
-          Earn a Tree
+          Earn a tree
         </div>
         <div class="text-sm text-green-100">
           Log an earned tree
@@ -172,7 +172,7 @@ onMounted(async () => {
       </NuxtLink>
       <NuxtLink to="/dashboard/feed" class="bg-white border border-gray-200 rounded-xl p-5 hover:border-green-300 transition-colors">
         <div class="font-semibold text-gray-900 mb-1">
-          Community Feed
+          Community feed
         </div>
         <div class="text-sm text-gray-500">
           See what your troupe is up to
@@ -180,7 +180,7 @@ onMounted(async () => {
       </NuxtLink>
       <NuxtLink to="/dashboard/map" class="bg-white border border-gray-200 rounded-xl p-5 hover:border-green-300 transition-colors">
         <div class="font-semibold text-gray-900 mb-1">
-          Tree Map
+          Tree map
         </div>
         <div class="text-sm text-gray-500">
           Explore trees in your area
@@ -196,11 +196,11 @@ onMounted(async () => {
       </NuxtLink>
     </div>
 
-    <!-- Recent Trees -->
+    <!-- Recent trees -->
     <div class="bg-white rounded-xl border border-gray-200">
       <div class="px-6 py-4 border-b border-gray-200">
         <h2 class="font-semibold text-gray-900">
-          Your Recent Trees
+          Your recent trees
         </h2>
       </div>
       <div v-if="loading" class="p-6 text-center text-gray-500">

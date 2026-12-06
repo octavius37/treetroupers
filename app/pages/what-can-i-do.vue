@@ -1,7 +1,7 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'default' })
 
-useHead({ title: 'What Can I Do?' })
+useHead({ title: 'What can I do?' })
 useSeoMeta({ description: 'Practical ways to make a difference: individual, community and global actions for trees and the climate.' })
 </script>
 
@@ -62,7 +62,7 @@ useSeoMeta({ description: 'Practical ways to make a difference: individual, comm
               Every tree planted makes a difference. This is something you can do at home, at little to no cost. We have helpful guides to get you started below. Join tree troupe, use our geotagging software to log your trees, and track your progress with your friends!
             </p>
             <NuxtLink to="/a-short-guide-to-tree-planting" class="mt-auto inline-block bg-white border-2 border-green-600 text-green-700 px-8 py-3 rounded-full font-semibold hover:bg-green-50 transition-colors">
-              Learn More
+              Learn more
             </NuxtLink>
           </div>
           <div class="flex flex-col items-center">
@@ -73,7 +73,7 @@ useSeoMeta({ description: 'Practical ways to make a difference: individual, comm
               There are many apps, browsers and search engines that will plant trees simply by you using them. So you help the planet by doing something you would do anyway! Win! For our list and review of the options, see below. Join tree troupe and track your progress with your friends!
             </p>
             <NuxtLink to="/planting-trees-doing-everyday-tasks" class="mt-auto inline-block bg-white border-2 border-green-600 text-green-700 px-8 py-3 rounded-full font-semibold hover:bg-green-50 transition-colors">
-              Learn More
+              Learn more
             </NuxtLink>
           </div>
         </div>
@@ -108,7 +108,7 @@ useSeoMeta({ description: 'Practical ways to make a difference: individual, comm
           </div>
         </div>
         <NuxtLink to="/dashboard/communities" class="inline-block bg-white border-2 border-green-600 text-green-700 px-8 py-3 rounded-full font-semibold hover:bg-green-50 transition-colors">
-          Learn More
+          Learn more
         </NuxtLink>
       </div>
     </section>
@@ -126,7 +126,7 @@ useSeoMeta({ description: 'Practical ways to make a difference: individual, comm
         Many organizations engage in mass restoration, reforestation, and conservation efforts around the world. See our review of different organizations <NuxtLink to="/global-tree-planting-organizations" class="underline hover:text-green-900">here</NuxtLink>. Track your contributions with your friends by joining tree troupe.
       </p>
       <NuxtLink to="/global-tree-planting-organizations" class="inline-block bg-white border-2 border-green-600 text-green-700 px-8 py-3 rounded-full font-semibold hover:bg-green-50 transition-colors">
-        Learn More
+        Learn more
       </NuxtLink>
       <div style="position:absolute; left:0; right:0; bottom:0; height:90px; overflow:hidden;">
         <svg viewBox="0 0 1440 90" preserveAspectRatio="none" style="width:100%; height:100%; display:block;">

@@ -14,9 +14,9 @@ const { data: stats } = await useFetch<Stats>('/api/public/stats', {
 })
 
 const cells = computed(() => [
-  { value: stats.value.trees, label: 'Trees Planted' },
+  { value: stats.value.trees, label: 'Trees planted' },
   { value: stats.value.communities, label: 'Communities' },
-  { value: stats.value.members, label: 'Active Members' },
+  { value: stats.value.members, label: 'Active members' },
 ])
 </script>
 

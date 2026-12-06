@@ -1,6 +1,8 @@
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { describe, expect, it } from 'vitest'
 import { nextTick, ref } from 'vue'
+import { earliestLogDate, todayDate } from '~~/shared/utils/treeLogRules'
+import HonestyCheck from '~/components/HonestyCheck.vue'
 import PhotoUpload from '~/components/PhotoUpload.vue'
 import PlantDonated from '~/pages/dashboard/plant-donated.vue'
 import PlantEarned from '~/pages/dashboard/plant-earned.vue'
@@ -12,6 +14,12 @@ mockNuxtImport('useAuthUserId', () => () => ref(null))
 mockNuxtImport('useSupabaseClient', () => () => ({}))
 
 const PHOTO_URL = 'http://127.0.0.1:54421/storage/v1/object/public/tree-photos/auth-user-1/photo.jpg'
+
+// Ticks the "I did this myself" box, which every form needs before submitting.
+async function confirm(wrapper: Awaited<ReturnType<typeof mountSuspended>>) {
+  await wrapper.findComponent(HonestyCheck).find('input[type="checkbox"]').setValue(true)
+  await nextTick()
+}
 
 describe.each([
   ['plant', Plant],
@@ -27,7 +35,7 @@ describe.each([
     expect(submit().attributes('disabled')).toBeDefined()
 
     photo.vm.$emit('update:modelValue', PHOTO_URL)
-    await nextTick()
+    await confirm(wrapper)
     expect(submit().attributes('disabled')).toBeUndefined()
 
     photo.vm.$emit('update:modelValue', null)
@@ -42,7 +50,7 @@ describe.each([
     const submit = () => wrapper.find('button[type="submit"]')
     const photo = wrapper.findComponent(PhotoUpload)
     photo.vm.$emit('update:modelValue', PHOTO_URL)
-    await nextTick()
+    await confirm(wrapper)
     expect(submit().attributes('disabled')).toBeUndefined()
 
     photo.vm.$emit('update:uploading', true)
@@ -52,5 +60,23 @@ describe.each([
     photo.vm.$emit('update:uploading', false)
     await nextTick()
     expect(submit().attributes('disabled')).toBeUndefined()
+  })
+
+  it('disables submit until the member confirms they did it themselves', async () => {
+    const wrapper = await mountSuspended(page)
+    const submit = () => wrapper.find('button[type="submit"]')
+    wrapper.findComponent(PhotoUpload).vm.$emit('update:modelValue', PHOTO_URL)
+    await nextTick()
+    expect(submit().attributes('disabled')).toBeDefined()
+
+    await confirm(wrapper)
+    expect(submit().attributes('disabled')).toBeUndefined()
+  })
+
+  it('only offers dates from the last 3 months', async () => {
+    const wrapper = await mountSuspended(page)
+    const date = wrapper.find('input[type="date"]')
+    expect(date.attributes('min')).toBe(earliestLogDate())
+    expect(date.attributes('max')).toBe(todayDate())
   })
 })

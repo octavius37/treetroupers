@@ -203,7 +203,7 @@ async function handleDeleteAccount() {
       <!-- Form -->
       <form class="space-y-5" @submit.prevent="handleSave">
         <div>
-          <label for="profile-name" class="block text-sm font-medium text-gray-700 mb-1">Display Name</label>
+          <label for="profile-name" class="block text-sm font-medium text-gray-700 mb-1">Display name</label>
           <input
             id="profile-name"
             v-model="form.display_name"
@@ -231,16 +231,16 @@ async function handleDeleteAccount() {
             :disabled="saving"
             class="bg-green-600 text-white px-6 py-2.5 rounded-full font-medium hover:bg-green-700 transition-colors disabled:opacity-50"
           >
-            {{ saving ? 'Saving...' : 'Save Changes' }}
+            {{ saving ? 'Saving...' : 'Save changes' }}
           </button>
           <span v-if="saved" class="text-sm text-green-600">Saved!</span>
         </div>
       </form>
 
-      <!-- Change Password -->
+      <!-- Change password -->
       <div class="border-t border-gray-200 pt-8">
         <h2 class="text-lg font-semibold text-gray-900 mb-4">
-          Change Password
+          Change password
         </h2>
         <form class="space-y-5" @submit.prevent="handleChangePassword">
           <div v-if="passwordError" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
@@ -248,7 +248,7 @@ async function handleDeleteAccount() {
           </div>
 
           <div>
-            <label for="current-password" class="block text-sm font-medium text-gray-700 mb-1">Current Password</label>
+            <label for="current-password" class="block text-sm font-medium text-gray-700 mb-1">Current password</label>
             <input
               id="current-password"
               v-model="passwordForm.currentPassword"
@@ -260,7 +260,7 @@ async function handleDeleteAccount() {
           </div>
 
           <div>
-            <label for="new-password" class="block text-sm font-medium text-gray-700 mb-1">New Password</label>
+            <label for="new-password" class="block text-sm font-medium text-gray-700 mb-1">New password</label>
             <input
               id="new-password"
               v-model="passwordForm.newPassword"
@@ -274,7 +274,7 @@ async function handleDeleteAccount() {
           </div>
 
           <div>
-            <label for="confirm-new-password" class="block text-sm font-medium text-gray-700 mb-1">Confirm New Password</label>
+            <label for="confirm-new-password" class="block text-sm font-medium text-gray-700 mb-1">Confirm new password</label>
             <input
               id="confirm-new-password"
               v-model="passwordForm.confirmPassword"
@@ -293,7 +293,7 @@ async function handleDeleteAccount() {
               :disabled="passwordSaving"
               class="bg-green-600 text-white px-6 py-2.5 rounded-full font-medium hover:bg-green-700 transition-colors disabled:opacity-50"
             >
-              {{ passwordSaving ? 'Updating...' : 'Update Password' }}
+              {{ passwordSaving ? 'Updating...' : 'Update password' }}
             </button>
             <span v-if="passwordSaved" class="text-sm text-green-600">Password updated!</span>
           </div>
@@ -306,7 +306,7 @@ async function handleDeleteAccount() {
           class="text-sm text-red-600 hover:text-red-700 font-medium"
           @click="handleLogout"
         >
-          Sign Out
+          Sign out
         </button>
       </div>
 

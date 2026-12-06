@@ -10,6 +10,7 @@ import * as slugify from '../../server/utils/slugify'
 import * as text from '../../server/utils/text'
 import * as viewer from '../../server/utils/viewer'
 import * as co2 from '../../shared/utils/co2'
+import * as treeLogRules from '../../shared/utils/treeLogRules'
 import { installNitroGlobals, resetNitroGlobals } from '../helpers/nitro'
 
 installNitroGlobals()
@@ -21,7 +22,7 @@ installNitroGlobals()
 // requireViewer is real too: it goes through the stubbed authUserId and the
 // mocked client, so tests drive it the same way. enforceRateLimit goes through
 // the mocked client's rpc, which allows the request unless a test says otherwise.
-Object.assign(globalThis, badges, co2, email, feed, images, photos, rank, rateLimit, slugify, text, viewer)
+Object.assign(globalThis, badges, co2, email, feed, images, photos, rank, rateLimit, slugify, text, treeLogRules, viewer)
 
 beforeEach(() => {
   resetNitroGlobals()

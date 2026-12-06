@@ -109,7 +109,7 @@ onMounted(loadUsers)
       <div class="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
         <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
           <h2 class="font-semibold text-gray-900">
-            Edit User
+            Edit user
           </h2>
           <button class="text-gray-400 hover:text-gray-600" @click="closeForm">
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -122,7 +122,7 @@ onMounted(loadUsers)
             {{ error }}
           </div>
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Display Name</label>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Display name</label>
             <input
               v-model="form.display_name"
               type="text"
@@ -138,7 +138,7 @@ onMounted(loadUsers)
             />
           </div>
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Total Points</label>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Total points</label>
             <input
               v-model.number="form.total_points"
               type="number"

@@ -41,7 +41,8 @@ const steps = [
   <div>
     <section class="relative py-16 px-4 overflow-hidden">
       <ImageSlot
-        alt="Young tree freshly planted in a garden"
+        src="/images/wcid-plant-own-garden.webp"
+        alt="Cupped hands holding soil with a small seedling"
         class="absolute inset-0 w-full h-full object-cover"
       />
       <div class="absolute inset-0 bg-gray-900 opacity-45" />
