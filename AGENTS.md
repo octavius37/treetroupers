@@ -925,8 +925,14 @@ auto-imports them; stub the ones that touch auth per test.
 - **Useful links** (`communities.useful_links`, `[{label, url}]`, https only,
   at most 10, checked by `parseUsefulLinks`) are edited on `/cms/communities`
   and shown on the community page together with those of every community above
-  it. The migration added The Hague's free-tree scheme to a community whose slug
-  or name matches The Hague.
+  it. The migration gave the live communities (The Hague, London, New York,
+  Brisbane, matched by slug or name) starting native lists and local
+  free-tree links; "Global" has neither, since nothing is native everywhere.
+  Ash is left out of the lists (ash dieback, emerald ash borer).
+- **Keep public content global.** The site isn't Netherlands-only: FAQ and guide
+  text stays general, and anything local (schemes, native trees, council pages)
+  goes on the community instead. The FAQ doesn't give legal advice: it says to
+  plant in accordance with local regulations.
 - **`/faq`** is a code page; questions are data in `faq.vue`, each with an `id`
   that other pages link to (`/faq#native-trees`, `#proof`, `#earned-totals`).
   `test/app/pages/faq.test.ts` checks those anchors exist; keep it in step.

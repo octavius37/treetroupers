@@ -16,13 +16,8 @@ describe('FAQ page', () => {
     expect(wrapper.find('details#how-recent').text()).toContain(`last ${LOG_WINDOW_MONTHS} months`)
   })
 
-  it('opens external links in a new tab without passing on the opener', async () => {
+  it('points to local regulations rather than giving legal advice', async () => {
     const wrapper = await mountSuspended(Faq)
-    const external = wrapper.findAll('a[href^="https://"]')
-    expect(external.length).toBeGreaterThan(0)
-    for (const link of external) {
-      expect(link.attributes('target')).toBe('_blank')
-      expect(link.attributes('rel')).toContain('noopener')
-    }
+    expect(wrapper.find('details#no-garden').text()).toContain('in accordance with local regulations')
   })
 })

@@ -324,14 +324,14 @@ set native_species_ids = (
     when 'netherlands' then array[
       'Quercus robur', 'Quercus petraea', 'Betula pendula', 'Betula pubescens',
       'Tilia cordata', 'Tilia platyphyllos', 'Fagus sylvatica', 'Alnus glutinosa',
-      'Populus tremula', 'Populus nigra', 'Fraxinus excelsior', 'Acer campestre',
+      'Populus tremula', 'Populus nigra', 'Acer campestre',
       'Carpinus betulus', 'Crataegus monogyna', 'Corylus avellana', 'Prunus spinosa',
       'Juniperus communis', 'Taxus baccata', 'Malus sylvestris', 'Salix caprea',
       'Salix alba', 'Salix fragilis', 'Sorbus aucuparia', 'Sorbus torminalis',
       'Prunus avium', 'Prunus padus', 'Ulmus glabra', 'Ulmus laevis', 'Ulmus minor',
       'Pinus sylvestris', 'Ilex aquifolium']
     else array[
-      'Quercus robur', 'Alnus glutinosa', 'Fraxinus excelsior', 'Salix alba',
+      'Quercus robur', 'Alnus glutinosa', 'Salix alba',
       'Salix fragilis', 'Populus nigra', 'Ulmus laevis', 'Acer campestre',
       'Carpinus betulus', 'Tilia cordata', 'Crataegus monogyna', 'Corylus avellana',
       'Prunus padus', 'Prunus avium', 'Malus sylvestris']

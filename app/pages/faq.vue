@@ -25,7 +25,7 @@ const sections: Section[] = [
         q: 'What is a community?',
         a: [
           'Your local troupe: a neighbourhood, a city or a whole country. Trees you log for a community count towards its totals and appear in its feed, alongside its news and events.',
-          'Communities sit inside each other. Lombok is part of Utrecht, which is part of the Netherlands, so a tree logged in Lombok counts for all three. You can join as many as you like, and if yours doesn\'t exist yet you can ask for it.',
+          'Communities can sit inside each other: a neighbourhood inside its city, for example, so a tree logged in the neighbourhood counts for both. You can join as many as you like, and if yours doesn\'t exist yet you can ask for it.',
         ],
         links: [{ label: 'Find or join a community', to: '/dashboard/communities' }],
       },
@@ -110,49 +110,33 @@ const sections: Section[] = [
         id: 'no-garden',
         q: 'Where can I plant if I don\'t have a garden?',
         a: [
-          'Ask friends, family or neighbours with a garden, or a school, allotment or community garden. Many gemeenten let residents adopt the small bed around a street tree (a boomspiegel) or make a façade garden (geveltuin). In some neighbourhoods a group plants a Tiny Forest together with IVN.',
-          'You can also join a planting day, or suggest a good spot on the map so others can plant there.',
-          'Please don\'t plant on public land without asking the gemeente first: a tree in the wrong place may be removed.',
+          'Ask friends, family or neighbours with a garden, or a school, allotment or community garden. In many places residents can look after the small bed around a street tree, and local groups organise planting days and small urban forests.',
+          'You can also suggest a good spot on the map, so others can plant there.',
+          'Wherever you plant, make sure you have the landowner\'s permission, and plant in accordance with local regulations.',
         ],
-        links: [
-          { label: 'Suggest a planting spot', to: '/dashboard/suggest' },
-          { label: 'IVN Tiny Forest (Dutch)', href: 'https://www.ivn.nl/aanbod/tiny-forest/onderwijs-en-opvang/' },
-        ],
-      },
-      {
-        id: 'gemeente',
-        q: 'Do I need permission from the gemeente?',
-        a: [
-          'In your own garden you don\'t need permission to plant a tree. Dutch law does say trees must stand at least 2 metres from your neighbour\'s boundary (hedges and shrubs half a metre), unless your neighbour agrees or local rules allow less. Felling a tree later may need a permit, so think about how big it will grow.',
-          'On public land, always ask first. In Utrecht you can adopt an empty tree bed without permission, but you need to register it. In The Hague there are rules for tree beds and façade gardens, so check the gemeente\'s page before you start.',
-        ],
-        links: [
-          { label: 'Utrecht: adopt a tree bed (Dutch)', href: 'https://www.utrecht.nl/wonen-en-leven/parken-en-groen/zelf-openbaar-groen-onderhouden/boomspiegel-en-plantenbak' },
-          { label: 'The Hague: façade and tree gardens (Dutch)', href: 'https://www.denhaag.nl/nl/natuur-en-milieu/groen-en-bomen/gevel-en-boomtuintjes/' },
-        ],
+        links: [{ label: 'Suggest a planting spot', to: '/dashboard/suggest' }],
       },
       {
         id: 'native-trees',
         q: 'What are native trees, and why do they matter?',
         a: [
-          'Native trees are the ones that grew here naturally, rather than being brought in from elsewhere. Local insects, birds and fungi evolved alongside them, so a native oak supports hundreds of kinds of insects, while many imported trees support only a few.',
-          'Which trees are native depends on where you are: the dunes around The Hague suit different trees from Utrecht\'s river clay. Your community\'s page lists the native trees for your area, and the planting form shows them first. Three approved native trees earn you the Native Planter badge.',
-          'When you buy one, ask the nursery for native stock grown from local seed ("autochtoon plantmateriaal").',
+          'Native trees are the ones that grow naturally where you live, rather than being brought in from elsewhere. Local insects, birds and fungi evolved alongside them, so a native oak in Europe supports hundreds of kinds of insects, while many imported trees support only a few.',
+          'Which trees are native depends on where you are: Brisbane\'s native trees are nothing like London\'s. Your community\'s page lists the native trees for your area, and the planting form shows them first. Three approved native trees earn you the Native Planter badge.',
+          'When you buy one, ask the nursery for native trees grown from local seed.',
         ],
       },
       {
         id: 'free-trees',
         q: 'Where can I get a tree?',
         a: [
-          'Some gemeenten give trees away. In The Hague, the gemeente and Duurzaam Den Haag run "Bomen voor Den Haag": one free tree per household for a private garden, with applications usually in late spring and early summer and trees delivered in the autumn. Your community\'s page lists local schemes we know about.',
-          'Otherwise, a garden centre or tree nursery. Bare-root trees, sold in winter, are the cheapest.',
+          'Some councils and charities give trees away. Your community\'s page lists the schemes we know about for your area, so look there first.',
+          'Otherwise, a garden centre or tree nursery. Bare-root trees, sold while they\'re dormant, are the cheapest.',
         ],
-        links: [{ label: 'Bomen voor Den Haag (Dutch)', href: 'https://www.bomenvoordenhaag.nl' }],
       },
       {
         id: 'when',
         q: 'When should I plant?',
-        a: ['Between November and March, while trees are dormant, and not when the ground is frozen or waterlogged.'],
+        a: ['In cool and temperate climates, while trees are dormant: roughly November to March in the northern hemisphere and May to August in the southern. In warm climates, at the start of the rainy season. Avoid planting when the ground is frozen, waterlogged or very dry.'],
         links: [{ label: 'A short guide to tree planting', to: '/a-short-guide-to-tree-planting' }],
       },
     ],

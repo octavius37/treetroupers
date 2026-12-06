@@ -1,7 +1,8 @@
 -- Native species per community, a Native Planter badge, and useful links on
 -- communities.
 --
--- 1. Six native Dutch trees the species table didn't have yet.
+-- 1. Native trees of the current communities that the species table didn't
+--    have yet (European, North American and south-east Queensland).
 -- 2. communities.native_species_ids: the trees native to that community's
 --    area. A community with an empty list uses the nearest community above it
 --    that has one (Lombok uses Utrecht's), so only regions need a list.
@@ -12,19 +13,39 @@
 -- 4. A `native_trees` badge criterion (approved planted trees whose species is
 --    native to the tree's community) and the Native Planter badge.
 --    BADGE_CRITERIA in shared/utils/badgeCriteria.ts mirrors the list.
--- 5. Starting native lists for the Netherlands, Utrecht and The Hague, where
---    those communities exist. Admins edit them on /cms/communities.
+-- 5. Starting native lists and links for The Hague, London, New York and
+--    Brisbane, where those communities exist. "Global" gets no list: nothing
+--    is native everywhere. Admins edit both on /cms/communities.
 
 -- 1. ---------------------------------------------------------------------------
 insert into public.tree_species (common_name, scientific_name, description)
 select v.common_name, v.scientific_name, v.description
 from (values
+  -- Europe
   ('Fluttering Elm', 'Ulmus laevis', 'Native elm of wet river clay, fairly resistant to Dutch elm disease.'),
   ('Field Elm', 'Ulmus minor', 'Native elm of the dunes and river clay.'),
   ('Bird Cherry', 'Prunus padus', 'Small native tree of damp soils with white flower spikes in spring.'),
   ('Crack Willow', 'Salix fragilis', 'Native riverside willow, often pollarded.'),
   ('Holly', 'Ilex aquifolium', 'Native evergreen of woodland, including the dune woods.'),
-  ('Wild Service Tree', 'Sorbus torminalis', 'Rare native tree of old woodland.')
+  ('Wild Service Tree', 'Sorbus torminalis', 'Rare native tree of old woodland.'),
+  -- North-eastern North America
+  ('Black Gum', 'Nyssa sylvatica', 'Native of wet sites with brilliant red autumn colour.'),
+  ('Swamp White Oak', 'Quercus bicolor', 'Native oak that copes with wet and dry soils.'),
+  ('Serviceberry', 'Amelanchier canadensis', 'Small native tree with white spring flowers and berries birds love.'),
+  -- South-east Queensland
+  ('Hoop Pine', 'Araucaria cunninghamii', 'One of the few conifers native to south-east Queensland.'),
+  ('Brush Box', 'Lophostemon confertus', 'Large native tree with pink upper bark, common on Brisbane streets.'),
+  ('Tuckeroo', 'Cupaniopsis anacardioides', 'Small native coastal tree with orange fruit for birds.'),
+  ('Forest Red Gum', 'Eucalyptus tereticornis', 'Native eucalypt, a key food tree for koalas.'),
+  ('Spotted Gum', 'Corymbia citriodora', 'Tall native gum with dappled bark; food and nesting for wildlife.'),
+  ('Tallowwood', 'Eucalyptus microcorys', 'Tall native eucalypt of south-east Queensland, favoured by koalas.'),
+  ('Moreton Bay Fig', 'Ficus macrophylla', 'Huge native fig for large spaces; fruit feeds birds and flying foxes.'),
+  ('Silky Oak', 'Grevillea robusta', 'Native tree with golden-orange flowers rich in nectar.'),
+  ('Illawarra Flame Tree', 'Brachychiton acerifolius', 'Native rainforest tree with bright red summer flowers.'),
+  ('Broad-leaved Paperbark', 'Melaleuca quinquenervia', 'Native wetland tree with papery bark and nectar-rich flowers.'),
+  ('Weeping Bottlebrush', 'Melaleuca viminalis', 'Small native creek-side tree with red flowers for birds.'),
+  ('Lemon Myrtle', 'Backhousia citriodora', 'Small native rainforest tree with lemon-scented leaves.'),
+  ('Blueberry Ash', 'Elaeocarpus reticulatus', 'Small native tree with fringed flowers and blue berries.')
 ) as v(common_name, scientific_name, description)
 where not exists (
   select 1 from public.tree_species s where lower(s.scientific_name) = lower(v.scientific_name)
@@ -137,60 +158,81 @@ where not exists (
 );
 
 -- 5. ---------------------------------------------------------------------------
--- Starting lists, matched by scientific name. Sources: the Benelux list of
--- native trees and shrubs, the Utrecht province "Landschapswijzer" (river
--- clay and peat) and the habitat description of natural dune woods (coast).
--- Communities are found by slug or name, so a missing one is simply skipped.
+-- Starting lists, matched by scientific name, and communities by slug or name,
+-- so a community that doesn't exist is simply skipped. Sources:
+-- The Hague: the habitat description of natural dune woods and the Benelux
+--   list of native trees.
+-- London: the Woodland Trust's and RHS lists of British native trees (Scots
+--   pine left out: native to Scotland only).
+-- New York: NYC Parks' forest species list and the list of New York City's
+--   native trees.
+-- Brisbane: Brisbane City Council's tree lists and the flora of Brisbane.
+-- Ash is left out everywhere: ash dieback and the emerald ash borer kill most
+-- young ash trees.
 create temporary table native_defaults (region text, scientific_name text) on commit drop;
-insert into native_defaults (region, scientific_name) values
-  -- The Netherlands: trees (and tree-sized shrubs) native to the country.
-  ('nl', 'Quercus robur'), ('nl', 'Quercus petraea'), ('nl', 'Betula pendula'),
-  ('nl', 'Betula pubescens'), ('nl', 'Tilia cordata'), ('nl', 'Tilia platyphyllos'),
-  ('nl', 'Fagus sylvatica'), ('nl', 'Alnus glutinosa'), ('nl', 'Populus tremula'),
-  ('nl', 'Populus nigra'), ('nl', 'Fraxinus excelsior'), ('nl', 'Acer campestre'),
-  ('nl', 'Carpinus betulus'), ('nl', 'Crataegus monogyna'), ('nl', 'Corylus avellana'),
-  ('nl', 'Prunus spinosa'), ('nl', 'Juniperus communis'), ('nl', 'Taxus baccata'),
-  ('nl', 'Malus sylvestris'), ('nl', 'Salix caprea'), ('nl', 'Salix alba'),
-  ('nl', 'Salix fragilis'), ('nl', 'Sorbus aucuparia'), ('nl', 'Sorbus torminalis'),
-  ('nl', 'Prunus avium'), ('nl', 'Prunus padus'), ('nl', 'Ulmus glabra'),
-  ('nl', 'Ulmus laevis'), ('nl', 'Ulmus minor'), ('nl', 'Pinus sylvestris'),
-  ('nl', 'Ilex aquifolium'),
-  -- Utrecht: river clay and peat.
-  ('utrecht', 'Quercus robur'), ('utrecht', 'Alnus glutinosa'), ('utrecht', 'Fraxinus excelsior'),
-  ('utrecht', 'Salix alba'), ('utrecht', 'Salix fragilis'), ('utrecht', 'Populus nigra'),
-  ('utrecht', 'Ulmus laevis'), ('utrecht', 'Acer campestre'), ('utrecht', 'Carpinus betulus'),
-  ('utrecht', 'Tilia cordata'), ('utrecht', 'Crataegus monogyna'), ('utrecht', 'Corylus avellana'),
-  ('utrecht', 'Prunus padus'), ('utrecht', 'Prunus avium'), ('utrecht', 'Malus sylvestris'),
-  -- The Hague: coastal dunes and the peat behind them.
-  ('hague', 'Quercus robur'), ('hague', 'Betula pendula'), ('hague', 'Betula pubescens'),
-  ('hague', 'Sorbus aucuparia'), ('hague', 'Ulmus minor'), ('hague', 'Populus tremula'),
-  ('hague', 'Salix alba'), ('hague', 'Salix caprea'), ('hague', 'Alnus glutinosa'),
-  ('hague', 'Crataegus monogyna'), ('hague', 'Prunus spinosa'), ('hague', 'Ilex aquifolium');
+insert into native_defaults (region, scientific_name)
+select 'hague', unnest(array[
+  'Quercus robur', 'Betula pendula', 'Betula pubescens', 'Sorbus aucuparia', 'Ulmus minor',
+  'Populus tremula', 'Salix alba', 'Salix caprea', 'Alnus glutinosa', 'Crataegus monogyna',
+  'Prunus spinosa', 'Ilex aquifolium'])
+union all
+select 'london', unnest(array[
+  'Quercus robur', 'Quercus petraea', 'Betula pendula', 'Betula pubescens', 'Fagus sylvatica',
+  'Carpinus betulus', 'Acer campestre', 'Tilia cordata', 'Tilia platyphyllos', 'Alnus glutinosa',
+  'Populus tremula', 'Populus nigra', 'Crataegus monogyna', 'Corylus avellana', 'Prunus spinosa',
+  'Ilex aquifolium', 'Taxus baccata', 'Malus sylvestris', 'Prunus avium', 'Prunus padus',
+  'Sorbus aucuparia', 'Sorbus aria', 'Sorbus torminalis', 'Salix caprea', 'Salix alba',
+  'Salix fragilis', 'Ulmus glabra', 'Ulmus minor', 'Juniperus communis'])
+union all
+select 'new-york', unnest(array[
+  'Acer rubrum', 'Acer saccharinum', 'Acer saccharum', 'Fagus grandifolia', 'Carpinus caroliniana',
+  'Liquidambar styraciflua', 'Platanus occidentalis', 'Tilia americana', 'Prunus serotina',
+  'Juglans nigra', 'Quercus palustris', 'Quercus rubra', 'Quercus alba', 'Quercus bicolor',
+  'Liriodendron tulipifera', 'Pinus strobus', 'Cornus florida', 'Nyssa sylvatica',
+  'Amelanchier canadensis'])
+union all
+select 'brisbane', unnest(array[
+  'Araucaria cunninghamii', 'Lophostemon confertus', 'Cupaniopsis anacardioides',
+  'Eucalyptus tereticornis', 'Corymbia citriodora', 'Eucalyptus microcorys', 'Ficus macrophylla',
+  'Grevillea robusta', 'Brachychiton acerifolius', 'Melaleuca quinquenervia',
+  'Melaleuca viminalis', 'Backhousia citriodora', 'Elaeocarpus reticulatus']);
+
+create temporary table community_regions on commit drop as
+select c.id, case
+    when lower(c.slug) in ('the-hague', 'den-haag', 'denhaag') or c.name ilike any (array['%hague%', '%den haag%']) then 'hague'
+    when lower(c.slug) = 'london' or lower(c.name) = 'london' then 'london'
+    when lower(c.slug) in ('new-york', 'new-york-city', 'nyc') or lower(c.name) in ('new york', 'new york city') then 'new-york'
+    when lower(c.slug) = 'brisbane' or lower(c.name) = 'brisbane' then 'brisbane'
+  end as region
+from public.communities c;
 
 update public.communities c
 set native_species_ids = (
   select array_agg(s.id order by s.common_name)
   from native_defaults d
   join public.tree_species s on lower(s.scientific_name) = lower(d.scientific_name)
-  where d.region = case
-    when c.slug in ('netherlands', 'nederland', 'the-netherlands') then 'nl'
-    when c.slug = 'utrecht' then 'utrecht'
-    else 'hague'
-  end
+  where d.region = r.region
 )
-where cardinality(c.native_species_ids) = 0
-  and (
-    c.slug in ('netherlands', 'nederland', 'the-netherlands', 'utrecht')
-    or c.slug in ('the-hague', 'den-haag', 'denhaag', 'hague')
-    or c.name ilike any (array['%hague%', '%den haag%', '%gravenhage%'])
-  );
+from community_regions r
+where r.id = c.id and r.region is not null and cardinality(c.native_species_ids) = 0;
 
--- The Hague's free-tree scheme, run with Duurzaam Den Haag.
-update public.communities
-set useful_links = useful_links || jsonb_build_array(jsonb_build_object(
-  'label', 'Free trees from the gemeente (Bomen voor Den Haag)',
-  'url', 'https://www.bomenvoordenhaag.nl'
-))
-where (slug in ('the-hague', 'den-haag', 'denhaag', 'hague')
-       or name ilike any (array['%hague%', '%den haag%', '%gravenhage%']))
-  and not useful_links @> '[{"url": "https://www.bomenvoordenhaag.nl"}]';
+-- Local schemes for getting trees and greening streets.
+update public.communities c
+set useful_links = l.links
+from community_regions r, (values
+  ('hague', '[
+    {"label": "Free trees from the gemeente (Bomen voor Den Haag)", "url": "https://duurzaamdenhaag.nl/projecten/bomen-voor-den-haag"},
+    {"label": "Façade and tree-bed gardens (gemeente Den Haag)", "url": "https://www.denhaag.nl/nl/natuur-en-milieu/groen-en-bomen/gevel-en-boomtuintjes/"}
+  ]'::jsonb),
+  ('london', '[
+    {"label": "Free trees for schools and communities (Woodland Trust)", "url": "https://www.woodlandtrust.org.uk/plant-trees/schools-and-communities/"},
+    {"label": "Trees and woodlands (Mayor of London)", "url": "https://www.london.gov.uk/programmes-strategies/environment-and-climate-change/parks-green-spaces-and-biodiversity/trees-and-woodlands"}
+  ]'::jsonb),
+  ('new-york', '[
+    {"label": "Street tree planting (NYC Parks)", "url": "https://www.nycgovparks.org/trees/street-tree-planting"}
+  ]'::jsonb),
+  ('brisbane', '[
+    {"label": "Free Native Plants program (Brisbane City Council)", "url": "https://www.brisbane.qld.gov.au/clean-and-green/green-home-and-community/sustainable-gardening/free-native-plants-program"}
+  ]'::jsonb)
+) as l(region, links)
+where r.id = c.id and r.region = l.region and c.useful_links = '[]'::jsonb;

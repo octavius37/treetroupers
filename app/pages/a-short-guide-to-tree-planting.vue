@@ -16,7 +16,7 @@ const steps = [
   },
   {
     title: 'Plant at the right time',
-    body: 'In most temperate climates, including the Netherlands, the best time is November to March, while the tree is dormant. Avoid planting when the ground is frozen or waterlogged.',
+    body: 'In cool and temperate climates the best time is while the tree is dormant: roughly November to March in the northern hemisphere and May to August in the southern. In warm climates, plant at the start of the rainy season. Avoid planting when the ground is frozen or waterlogged.',
   },
   {
     title: 'Dig a wide, shallow hole',
@@ -36,31 +36,12 @@ const steps = [
   },
 ]
 
-// Checked by hand; Dutch pages are marked so.
+// Guides that apply wherever you plant. Local schemes and native tree lists
+// are on each community's page instead.
 const furtherReading = [
-  {
-    title: 'Planting step by step',
-    links: [
-      { label: 'How to plant trees', source: 'Woodland Trust', href: 'https://www.woodlandtrust.org.uk/plant-trees/advice/how-to-plant/' },
-      { label: 'Where to plant', source: 'Woodland Trust', href: 'https://www.woodlandtrust.org.uk/plant-trees/advice/where/' },
-      { label: 'How to plant bare-root trees', source: 'Arbor Day Foundation', href: 'https://www.arborday.org/trees/planting/bare-root.cfm' },
-    ],
-  },
-  {
-    title: 'Native trees in the Netherlands',
-    links: [
-      { label: 'Native trees and shrubs of the Benelux (Dutch)', source: 'Wikipedia', href: 'https://nl.wikipedia.org/wiki/Lijst_van_inheemse_bomen_en_struiken_in_de_Benelux' },
-      { label: 'Landschapswijzer: which trees suit which soil in Utrecht (Dutch, PDF)', source: 'Landschap Erfgoed Utrecht', href: 'https://www.landschaperfgoedutrecht.nl/media/5478/de-interactieve-landschapswijzer.pdf' },
-    ],
-  },
-  {
-    title: 'No garden? Plant together',
-    links: [
-      { label: 'Tiny Forest for schools and neighbourhoods (Dutch)', source: 'IVN', href: 'https://www.ivn.nl/aanbod/tiny-forest/onderwijs-en-opvang/' },
-      { label: 'Adopt a tree bed (Dutch)', source: 'Gemeente Utrecht', href: 'https://www.utrecht.nl/wonen-en-leven/parken-en-groen/zelf-openbaar-groen-onderhouden/boomspiegel-en-plantenbak' },
-      { label: 'Façade and tree gardens (Dutch)', source: 'Gemeente Den Haag', href: 'https://www.denhaag.nl/nl/natuur-en-milieu/groen-en-bomen/gevel-en-boomtuintjes/' },
-    ],
-  },
+  { label: 'How to plant trees', source: 'Woodland Trust', href: 'https://www.woodlandtrust.org.uk/plant-trees/advice/how-to-plant/' },
+  { label: 'Where to plant trees', source: 'Woodland Trust', href: 'https://www.woodlandtrust.org.uk/plant-trees/advice/where/' },
+  { label: 'How to plant bare-root trees', source: 'Arbor Day Foundation', href: 'https://www.arborday.org/planting-your-tree/how-plant-bare-root-trees' },
 ]
 </script>
 
@@ -114,21 +95,17 @@ const furtherReading = [
             FAQ
           </NuxtLink>.
         </p>
-        <div class="grid gap-8 md:grid-cols-3">
-          <div v-for="group in furtherReading" :key="group.title">
-            <h3 class="font-semibold text-gray-900 mb-3">
-              {{ group.title }}
-            </h3>
-            <ul class="space-y-3">
-              <li v-for="link in group.links" :key="link.href">
-                <a :href="link.href" target="_blank" rel="noopener noreferrer" class="text-green-700 hover:text-green-800 font-medium leading-snug">
-                  {{ link.label }} ↗
-                </a>
-                <span class="block text-xs text-gray-500">{{ link.source }}</span>
-              </li>
-            </ul>
-          </div>
-        </div>
+        <ul class="space-y-4">
+          <li v-for="link in furtherReading" :key="link.href">
+            <a :href="link.href" target="_blank" rel="noopener noreferrer" class="text-green-700 hover:text-green-800 font-medium">
+              {{ link.label }} ↗
+            </a>
+            <span class="block text-xs text-gray-500">{{ link.source }}</span>
+          </li>
+        </ul>
+        <p class="text-gray-600 mt-8">
+          Which trees are native where you live, and local schemes for free trees, are listed on your community's page once you've joined.
+        </p>
       </div>
     </section>
 
