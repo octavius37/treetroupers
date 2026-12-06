@@ -51,6 +51,25 @@ describe('PUT /api/dashboard/profile', () => {
     expect(supabase.calls).toHaveLength(0)
   })
 
+  it('saves the reminder setting when it is sent', async () => {
+    const supabase = withProfiles()
+    setRequestBody({ display_name: 'Ada', bio: '', earned_tree_reminders: false })
+
+    await handler(createTestEvent())
+
+    expect(supabase.callFor('profiles').payload).toEqual({ display_name: 'Ada', bio: null, earned_tree_reminders: false })
+  })
+
+  it('refuses a reminder setting that is not on or off', async () => {
+    const supabase = withProfiles()
+    setRequestBody({ display_name: 'Ada', earned_tree_reminders: 'yes' })
+
+    const error = await captureError(() => handler(createTestEvent()))
+
+    expect(error.statusCode).toBe(400)
+    expect(supabase.calls).toHaveLength(0)
+  })
+
   it('throws 401 without a user', async () => {
     authUserId.mockResolvedValue(null)
     const supabase = withProfiles()

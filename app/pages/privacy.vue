@@ -4,7 +4,7 @@ useHead({ title: 'Privacy policy' })
 useSeoMeta({ description: 'What tree troupe collects about you, why, who we share it with, and your rights.' })
 
 // Bump this when the policy changes; it is shown at the top of the page.
-const UPDATED = '25 November 2026'
+const UPDATED = '6 December 2026'
 </script>
 
 <template>
@@ -49,7 +49,7 @@ const UPDATED = '25 November 2026'
       Why we use it
     </h2>
     <ul class="list-disc pl-6 my-4 space-y-2">
-      <li><strong>To provide the service you signed up for</strong> (performance of our agreement with you): your account, showing your trees, reviewing logs and awarding points, leaderboards, community feeds and rewards, and emails about your tree logs.</li>
+      <li><strong>To provide the service you signed up for</strong> (performance of our agreement with you): your account, showing your trees, reviewing logs and awarding points, leaderboards, community feeds and rewards, and emails about your tree logs. If you log trees earned through apps, we also email you a monthly reminder to log them, which you can switch off on your profile.</li>
       <li><strong>To keep the site working, safe and free of spam, to count page visits, and to reply when you contact us</strong> (our legitimate interest in running a safe, working community platform). You can object to this use by emailing us.</li>
     </ul>
 
@@ -76,7 +76,7 @@ const UPDATED = '25 November 2026'
     <ul class="list-disc pl-6 my-4 space-y-2">
       <li><strong>Supabase</strong>: database, sign-in and photo storage.</li>
       <li><strong>Vercel</strong>: hosting the website, and counting page visits (without cookies).</li>
-      <li><strong>Resend</strong>: sending emails, such as contact-form messages and notices about your tree logs.</li>
+      <li><strong>Resend</strong>: sending emails, such as contact-form messages, notices about your tree logs and monthly reminders.</li>
     </ul>
     <p class="mb-4">
       Some of these providers are based in the United States, so your data may be stored or processed outside

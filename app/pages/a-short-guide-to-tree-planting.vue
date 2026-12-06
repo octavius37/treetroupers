@@ -12,11 +12,11 @@ const steps = [
   },
   {
     title: 'Pick a suitable tree',
-    body: 'Native species usually do best and support the most local wildlife. Match the tree to your space, soil and light: a small garden suits a compact tree such as a rowan, crab apple or hawthorn rather than an oak.',
+    body: 'Native species usually do best and support the most local wildlife; your community\'s page on tree troupe lists the ones native to your area. Match the tree to your space, soil and light: a small garden suits a compact tree such as a rowan, crab apple or hawthorn rather than an oak.',
   },
   {
     title: 'Plant at the right time',
-    body: 'In most temperate climates the best time is late autumn to early spring, while the tree is dormant. Avoid planting when the ground is frozen or waterlogged.',
+    body: 'In most temperate climates, including the Netherlands, the best time is November to March, while the tree is dormant. Avoid planting when the ground is frozen or waterlogged.',
   },
   {
     title: 'Dig a wide, shallow hole',
@@ -33,6 +33,33 @@ const steps = [
   {
     title: 'Look after it',
     body: 'Water regularly during dry spells for the first two to three years. Keep the area around the base free of grass and weeds, and only stake the tree if it is somewhere exposed — loosen or remove the tie after a year or two.',
+  },
+]
+
+// Checked by hand; Dutch pages are marked so.
+const furtherReading = [
+  {
+    title: 'Planting step by step',
+    links: [
+      { label: 'How to plant trees', source: 'Woodland Trust', href: 'https://www.woodlandtrust.org.uk/plant-trees/advice/how-to-plant/' },
+      { label: 'Where to plant', source: 'Woodland Trust', href: 'https://www.woodlandtrust.org.uk/plant-trees/advice/where/' },
+      { label: 'How to plant bare-root trees', source: 'Arbor Day Foundation', href: 'https://www.arborday.org/trees/planting/bare-root.cfm' },
+    ],
+  },
+  {
+    title: 'Native trees in the Netherlands',
+    links: [
+      { label: 'Native trees and shrubs of the Benelux (Dutch)', source: 'Wikipedia', href: 'https://nl.wikipedia.org/wiki/Lijst_van_inheemse_bomen_en_struiken_in_de_Benelux' },
+      { label: 'Landschapswijzer: which trees suit which soil in Utrecht (Dutch, PDF)', source: 'Landschap Erfgoed Utrecht', href: 'https://www.landschaperfgoedutrecht.nl/media/5478/de-interactieve-landschapswijzer.pdf' },
+    ],
+  },
+  {
+    title: 'No garden? Plant together',
+    links: [
+      { label: 'Tiny Forest for schools and neighbourhoods (Dutch)', source: 'IVN', href: 'https://www.ivn.nl/aanbod/tiny-forest/onderwijs-en-opvang/' },
+      { label: 'Adopt a tree bed (Dutch)', source: 'Gemeente Utrecht', href: 'https://www.utrecht.nl/wonen-en-leven/parken-en-groen/zelf-openbaar-groen-onderhouden/boomspiegel-en-plantenbak' },
+      { label: 'Façade and tree gardens (Dutch)', source: 'Gemeente Den Haag', href: 'https://www.denhaag.nl/nl/natuur-en-milieu/groen-en-bomen/gevel-en-boomtuintjes/' },
+    ],
   },
 ]
 </script>
@@ -73,6 +100,35 @@ const steps = [
             </div>
           </li>
         </ol>
+      </div>
+    </section>
+
+    <section class="py-16 px-4 bg-gray-50">
+      <div class="max-w-3xl mx-auto">
+        <h2 class="text-2xl font-bold text-gray-900 mb-2">
+          Further reading
+        </h2>
+        <p class="text-gray-600 mb-8">
+          More detailed guides, if you'd like to go further. Questions about logging trees are answered in our
+          <NuxtLink to="/faq" class="text-green-700 underline">
+            FAQ
+          </NuxtLink>.
+        </p>
+        <div class="grid gap-8 md:grid-cols-3">
+          <div v-for="group in furtherReading" :key="group.title">
+            <h3 class="font-semibold text-gray-900 mb-3">
+              {{ group.title }}
+            </h3>
+            <ul class="space-y-3">
+              <li v-for="link in group.links" :key="link.href">
+                <a :href="link.href" target="_blank" rel="noopener noreferrer" class="text-green-700 hover:text-green-800 font-medium leading-snug">
+                  {{ link.label }} ↗
+                </a>
+                <span class="block text-xs text-gray-500">{{ link.source }}</span>
+              </li>
+            </ul>
+          </div>
+        </div>
       </div>
     </section>
 

@@ -2,6 +2,7 @@
 definePageMeta({ layout: 'cms', middleware: 'cms-auth' })
 
 const communities = ref<any[]>([])
+const species = ref<any[]>([])
 const loading = ref(true)
 const showForm = ref(false)
 const editingId = ref<string | null>(null)
@@ -13,11 +14,34 @@ const form = reactive({
   slug: '',
   description: '',
   parent_community_id: '',
+  native_species_ids: [] as string[],
+  useful_links: [] as { label: string, url: string }[],
 })
+
+// A community with no native list of its own uses the nearest one above it.
+const inheritedNativeFrom = computed(() => {
+  if (form.native_species_ids.length || !form.parent_community_id) { return null }
+  return nativeListSource(communities.value, form.parent_community_id)?.name ?? null
+})
+
+// A row added but never filled in, still showing only the https:// prefix.
+function isBlankLink(link: { label: string, url: string }) {
+  const url = link.url.trim()
+  return !link.label.trim() && (url === '' || url === 'https://')
+}
+
+function addLink() {
+  form.useful_links.push({ label: '', url: 'https://' })
+}
 
 async function loadCommunities() {
   loading.value = true
-  communities.value = await $fetch('/api/cms/communities')
+  const [communityRows, speciesRows] = await Promise.all([
+    $fetch<any[]>('/api/cms/communities'),
+    $fetch<any[]>('/api/cms/tree-species'),
+  ])
+  communities.value = communityRows
+  species.value = speciesRows
   loading.value = false
 }
 
@@ -27,6 +51,8 @@ function openCreate() {
   form.slug = ''
   form.description = ''
   form.parent_community_id = ''
+  form.native_species_ids = []
+  form.useful_links = []
   showForm.value = true
   error.value = ''
 }
@@ -37,6 +63,8 @@ function openEdit(community: any) {
   form.slug = community.slug
   form.description = community.description || ''
   form.parent_community_id = community.parent_community_id || ''
+  form.native_species_ids = [...(community.native_species_ids ?? [])]
+  form.useful_links = (community.useful_links ?? []).map((l: any) => ({ label: l.label, url: l.url }))
   showForm.value = true
   error.value = ''
 }
@@ -55,6 +83,8 @@ async function handleSave() {
     slug: form.slug,
     description: form.description || null,
     parent_community_id: form.parent_community_id || null,
+    native_species_ids: form.native_species_ids,
+    useful_links: form.useful_links.filter(link => !isBlankLink(link)),
   }
   try {
     if (editingId.value) {
@@ -249,6 +279,60 @@ onMounted(() => Promise.all([loadCommunities(), loadRequests()]))
               </option>
             </select>
           </div>
+          <fieldset>
+            <legend class="block text-sm font-medium text-gray-700 mb-1">
+              Useful links
+            </legend>
+            <p class="text-xs text-gray-500 mb-2">
+              Shown on the community's page, and on the pages of communities inside it. For example the gemeente's free-tree scheme.
+            </p>
+            <div v-for="(link, i) in form.useful_links" :key="i" class="flex flex-col sm:flex-row gap-2 mb-2">
+              <input
+                v-model="link.label"
+                type="text"
+                maxlength="100"
+                :aria-label="`Link ${i + 1} name`"
+                placeholder="Name, e.g. Free trees from the gemeente"
+                class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-green-500"
+              >
+              <input
+                v-model="link.url"
+                type="url"
+                :aria-label="`Link ${i + 1} address`"
+                placeholder="https://"
+                class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-green-500"
+              >
+              <button type="button" class="text-sm text-red-500 hover:text-red-600 px-2" @click="form.useful_links.splice(i, 1)">
+                Remove
+              </button>
+            </div>
+            <button v-if="form.useful_links.length < USEFUL_LINKS_MAX" type="button" class="text-sm text-green-600 hover:text-green-700 font-medium" @click="addLink">
+              + Add a link
+            </button>
+          </fieldset>
+          <fieldset>
+            <legend class="block text-sm font-medium text-gray-700 mb-1">
+              Native trees
+            </legend>
+            <p class="text-xs text-gray-500 mb-2">
+              Trees native to this area. They're shown first when members log a tree here, and count towards the Native Planter badge.
+              <template v-if="inheritedNativeFrom">
+                None ticked, so this community uses {{ inheritedNativeFrom }}'s list.
+              </template>
+              <template v-else-if="!form.native_species_ids.length">
+                None ticked, and no community above it has a list.
+              </template>
+              <template v-else>
+                {{ form.native_species_ids.length }} ticked.
+              </template>
+            </p>
+            <div class="max-h-56 overflow-y-auto border border-gray-200 rounded-lg p-2 grid sm:grid-cols-2 gap-x-3">
+              <label v-for="sp in species" :key="sp.id" class="flex items-center gap-2 text-sm py-1">
+                <input v-model="form.native_species_ids" type="checkbox" :value="sp.id" class="rounded text-green-600">
+                <span>{{ sp.common_name }} <span class="text-gray-400 italic">{{ sp.scientific_name }}</span></span>
+              </label>
+            </div>
+          </fieldset>
           <div class="flex gap-3 pt-2">
             <button
               type="submit"

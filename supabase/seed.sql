@@ -313,6 +313,32 @@ values
   ('Wych Elm', 'Ulmus glabra',
    'Native elm, more resistant to Dutch elm disease than others.', 19.5);
 
+-- Native tree lists, as 20261206100000_native_species_and_community_links.sql
+-- sets them on the hosted project (the migration runs before these
+-- communities exist). Lombok has none, so it uses Utrecht's.
+update public.communities c
+set native_species_ids = (
+  select array_agg(s.id order by s.common_name)
+  from public.tree_species s
+  where s.scientific_name = any(case c.slug
+    when 'netherlands' then array[
+      'Quercus robur', 'Quercus petraea', 'Betula pendula', 'Betula pubescens',
+      'Tilia cordata', 'Tilia platyphyllos', 'Fagus sylvatica', 'Alnus glutinosa',
+      'Populus tremula', 'Populus nigra', 'Fraxinus excelsior', 'Acer campestre',
+      'Carpinus betulus', 'Crataegus monogyna', 'Corylus avellana', 'Prunus spinosa',
+      'Juniperus communis', 'Taxus baccata', 'Malus sylvestris', 'Salix caprea',
+      'Salix alba', 'Salix fragilis', 'Sorbus aucuparia', 'Sorbus torminalis',
+      'Prunus avium', 'Prunus padus', 'Ulmus glabra', 'Ulmus laevis', 'Ulmus minor',
+      'Pinus sylvestris', 'Ilex aquifolium']
+    else array[
+      'Quercus robur', 'Alnus glutinosa', 'Fraxinus excelsior', 'Salix alba',
+      'Salix fragilis', 'Populus nigra', 'Ulmus laevis', 'Acer campestre',
+      'Carpinus betulus', 'Tilia cordata', 'Crataegus monogyna', 'Corylus avellana',
+      'Prunus padus', 'Prunus avium', 'Malus sylvestris']
+  end)
+)
+where c.slug in ('netherlands', 'utrecht');
+
 -- Trees --------------------------------------------------------------------
 -- Real Utrecht coordinates. `location` is built via ST_MakePoint(lng, lat) —
 -- note the argument order — and lat/lng generated columns follow from it.

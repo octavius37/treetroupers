@@ -100,6 +100,9 @@ async function handleSubmit() {
       </p>
       <p class="text-sm text-gray-500 mt-2 max-w-lg">
         Tip: most apps keep a running total. You don't need to log every tree: once a month or so, log the trees you've earned since your last log, with a screenshot of the app's counter.
+        <NuxtLink to="/faq#earned-totals" class="text-green-700 underline">
+          More in the FAQ
+        </NuxtLink>
       </p>
     </div>
 

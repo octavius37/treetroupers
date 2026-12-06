@@ -1,5 +1,6 @@
 import { beforeEach } from 'vitest'
 import * as badges from '../../server/utils/badges'
+import * as communityFields from '../../server/utils/communityFields'
 import * as email from '../../server/utils/email'
 import * as feed from '../../server/utils/feed'
 import * as images from '../../server/utils/images'
@@ -10,6 +11,7 @@ import * as slugify from '../../server/utils/slugify'
 import * as text from '../../server/utils/text'
 import * as viewer from '../../server/utils/viewer'
 import * as co2 from '../../shared/utils/co2'
+import * as communities from '../../shared/utils/communities'
 import * as treeLogRules from '../../shared/utils/treeLogRules'
 import { installNitroGlobals, resetNitroGlobals } from '../helpers/nitro'
 
@@ -22,7 +24,7 @@ installNitroGlobals()
 // requireViewer is real too: it goes through the stubbed authUserId and the
 // mocked client, so tests drive it the same way. enforceRateLimit goes through
 // the mocked client's rpc, which allows the request unless a test says otherwise.
-Object.assign(globalThis, badges, co2, email, feed, images, photos, rank, rateLimit, slugify, text, treeLogRules, viewer)
+Object.assign(globalThis, badges, co2, communities, communityFields, email, feed, images, photos, rank, rateLimit, slugify, text, treeLogRules, viewer)
 
 beforeEach(() => {
   resetNitroGlobals()

@@ -1,3 +1,4 @@
+import type { UsefulLink } from '../../../shared/utils/communities'
 import { serverSupabaseServiceRole } from '#supabase/server'
 
 const POST_COLUMNS = [
@@ -104,7 +105,7 @@ export default defineEventHandler(async (event) => {
 
   const [membershipsRes, communitiesRes] = await Promise.all([
     client.from('community_members').select('community_id, role').eq('profile_id', profile.id),
-    client.from('communities').select('id, name, description, parent_community_id').order('name'),
+    client.from('communities').select('id, name, description, parent_community_id, native_species_ids, useful_links').order('name'),
   ])
   if (membershipsRes.error) { throw createError({ statusCode: 500, message: membershipsRes.error.message }) }
   if (communitiesRes.error) { throw createError({ statusCode: 500, message: communitiesRes.error.message }) }
@@ -145,7 +146,14 @@ export default defineEventHandler(async (event) => {
     ...(memberIds.length ? [`and(kind.eq.activity,community_id.is.null,author_id.in.(${memberIds}))`] : []),
   ]
 
-  const [postsRes, eventsRes, statsRes] = await Promise.all([
+  // Links from this community and every community containing it, nearest first.
+  const byId = new Map(allCommunities.map(c => [c.id, c]))
+  const usefulLinks = containing
+    .flatMap(id => (byId.get(id)?.useful_links ?? []) as unknown as UsefulLink[])
+    .filter((link, i, all) => all.findIndex(l => l.url === link.url) === i)
+  const nativeSource = nativeListSource(allCommunities, community.id)
+
+  const [postsRes, eventsRes, statsRes, nativeRes] = await Promise.all([
     client
       .from('feed_posts')
       .select(POST_COLUMNS)
@@ -163,8 +171,15 @@ export default defineEventHandler(async (event) => {
     // Totals and top planters are added up in SQL: fetching every tree here
     // would be cut off at PostgREST's 1000-row limit.
     client.rpc('tree_stats', { p_community_ids: inside, p_top: TOP_PLANTER_LIMIT }),
+    nativeSource
+      ? client
+          .from('tree_species')
+          .select('id, common_name, scientific_name')
+          .in('id', nativeSource.native_species_ids)
+          .order('common_name')
+      : { data: [], error: null },
   ])
-  for (const res of [postsRes, eventsRes, statsRes]) {
+  for (const res of [postsRes, eventsRes, statsRes, nativeRes]) {
     if (res.error) { throw createError({ statusCode: 500, message: res.error.message }) }
   }
 
@@ -183,6 +198,13 @@ export default defineEventHandler(async (event) => {
       description: community.description,
       isMember: myIds.has(community.id),
       canPost: viewer.isSiteAdmin || viewer.postsTo.has(community.id),
+      usefulLinks,
+      nativeTrees: nativeSource
+        ? {
+            from: nativeSource.id === community.id ? null : nativeSource.name,
+            species: (nativeRes.data ?? []).map(s => ({ id: s.id, name: s.common_name, scientificName: s.scientific_name })),
+          }
+        : null,
     },
     stats: {
       trees: Number(stats.trees),

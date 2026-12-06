@@ -14,6 +14,7 @@ const saved = ref(false)
 const form = reactive({
   display_name: '',
   bio: '',
+  earned_tree_reminders: true,
 })
 
 const passwordForm = reactive({
@@ -62,6 +63,7 @@ onMounted(async () => {
   if (data) {
     form.display_name = data.display_name || ''
     form.bio = data.bio || ''
+    form.earned_tree_reminders = data.earned_tree_reminders ?? true
   }
   loading.value = false
 })
@@ -74,7 +76,7 @@ async function handleSave() {
   try {
     await $fetch('/api/dashboard/profile', {
       method: 'PUT',
-      body: { display_name: form.display_name, bio: form.bio },
+      body: { display_name: form.display_name, bio: form.bio, earned_tree_reminders: form.earned_tree_reminders },
     })
     saved.value = true
     setTimeout(() => saved.value = false, 3000)
@@ -224,6 +226,14 @@ async function handleDeleteAccount() {
             placeholder="Tell us about yourself..."
           />
         </div>
+
+        <label class="flex items-start gap-3 text-sm text-gray-700">
+          <input v-model="form.earned_tree_reminders" type="checkbox" class="mt-0.5 rounded text-green-600">
+          <span>
+            Email me a monthly reminder to log my earned trees
+            <span class="block text-xs text-gray-500">Only sent if you've logged trees from apps like Ecosia before, and not when you've logged some in the last few weeks.</span>
+          </span>
+        </label>
 
         <div class="flex items-center gap-3">
           <button

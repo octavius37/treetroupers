@@ -908,6 +908,37 @@ auto-imports them; stub the ones that touch auth per test.
   only arrives once Web Analytics is enabled in the Vercel project. The privacy
   policy mentions it.
 
+### Native trees, community links, FAQ and reminders
+
+- **Native trees are per community** (`communities.native_species_ids`,
+  `20261206100000_native_species_and_community_links.sql`). A community with an
+  empty list uses the nearest community above it that has one (Lombok uses
+  Utrecht's): `native_species_for()` in SQL, `nativeListSource()` in
+  `shared/utils/communities.ts`, so change both together. Admins tick species
+  under **Native trees** on `/cms/communities`. The plant form lists them first
+  for the chosen community; the community page lists them. Only planted trees
+  use them: donated and earned trees grow somewhere else.
+- **Native Planter** badge: criterion `native_trees`, approved planted trees
+  whose species is native to the tree's community (a tree with no community
+  counts for nothing). It's in the criteria list in three places, as for other
+  badges.
+- **Useful links** (`communities.useful_links`, `[{label, url}]`, https only,
+  at most 10, checked by `parseUsefulLinks`) are edited on `/cms/communities`
+  and shown on the community page together with those of every community above
+  it. The migration added The Hague's free-tree scheme to a community whose slug
+  or name matches The Hague.
+- **`/faq`** is a code page; questions are data in `faq.vue`, each with an `id`
+  that other pages link to (`/faq#native-trees`, `#proof`, `#earned-totals`).
+  `test/app/pages/faq.test.ts` checks those anchors exist; keep it in step.
+- **Monthly earned-tree reminder**: `GET /api/cron/earned-reminders`, 08:43 UTC
+  on the 1st (`vercel.json`), needs `CRON_SECRET` and `RESEND_API_KEY`. Who gets
+  one is `earned_tree_reminder_recipients()`
+  (`20261206110000_earned_tree_reminders.sql`): opted in
+  (`profiles.earned_tree_reminders`, a checkbox on the profile page), has logged
+  an earned tree, none in the last 20 days, and not reminded in the last 20 days
+  (`earned_reminder_sent_at`, so a retried run sends nothing twice). Sent 100 at
+  a time through Resend's batch endpoint (`sendEmails`).
+
 ### Legal pages, account deletion and SEO
 
 - **`/privacy` and `/terms`** are code pages, linked from the footer and from a

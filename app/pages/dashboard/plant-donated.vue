@@ -94,6 +94,9 @@ async function handleSubmit() {
       </h1>
       <p class="text-gray-600 mt-1">
         Donate to a tree-planting organisation, then log your donation here to earn points. We don't take donations ourselves: your money goes straight to the organisation.
+        <NuxtLink to="/faq#proof" class="text-green-700 underline">
+          How are logs checked?
+        </NuxtLink>
       </p>
     </div>
 

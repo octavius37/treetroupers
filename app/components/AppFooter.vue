@@ -35,6 +35,11 @@
               </NuxtLink>
             </li>
             <li>
+              <NuxtLink to="/faq" class="text-gray-400 hover:text-white text-sm transition-colors">
+                FAQ
+              </NuxtLink>
+            </li>
+            <li>
               <NuxtLink to="/contact" class="text-gray-400 hover:text-white text-sm transition-colors">
                 Contact
               </NuxtLink>

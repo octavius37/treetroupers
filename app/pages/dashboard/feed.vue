@@ -6,7 +6,15 @@ useHead({ title: 'Community feed' })
 
 interface Feed {
   communities: { id: string, name: string }[]
-  community: { id: string, name: string, description: string | null, isMember: boolean, canPost: boolean } | null
+  community: {
+    id: string
+    name: string
+    description: string | null
+    isMember: boolean
+    canPost: boolean
+    usefulLinks: { label: string, url: string }[]
+    nativeTrees: { from: string | null, species: { id: string, name: string, scientificName: string }[] } | null
+  } | null
   stats: { trees: number, treesThisMonth: number, members: number, co2KgPerYear: number } | null
   events: FeedPost[]
   posts: FeedPost[]
@@ -365,6 +373,45 @@ onMounted(loadFeed)
             </ol>
             <NuxtLink to="/dashboard/leaderboard" class="block text-sm text-green-600 hover:text-green-700 font-medium mt-4">
               Full leaderboard →
+            </NuxtLink>
+          </section>
+
+          <section v-if="feed.community.usefulLinks.length" class="bg-white rounded-2xl border border-gray-200 p-5">
+            <h2 class="font-semibold text-gray-900 mb-3">
+              Useful links
+            </h2>
+            <ul class="space-y-2">
+              <li v-for="link in feed.community.usefulLinks" :key="link.url">
+                <a :href="link.url" target="_blank" rel="noopener noreferrer" class="text-sm text-green-700 hover:text-green-800 underline underline-offset-2">
+                  {{ link.label }} ↗
+                </a>
+              </li>
+            </ul>
+          </section>
+
+          <section v-if="feed.community.nativeTrees?.species.length" class="bg-white rounded-2xl border border-gray-200 p-5">
+            <h2 class="font-semibold text-gray-900 mb-1">
+              🌿 Native trees here
+            </h2>
+            <p class="text-xs text-gray-500 mb-3">
+              Trees that belong here support far more insects and birds than imported ones.
+              <template v-if="feed.community.nativeTrees.from">
+                The list for {{ feed.community.nativeTrees.from }}.
+              </template>
+              Plant 3 for the Native Planter badge.
+            </p>
+            <details>
+              <summary class="text-sm text-green-700 font-medium cursor-pointer">
+                Show all {{ feed.community.nativeTrees.species.length }}
+              </summary>
+              <ul class="mt-2 space-y-1">
+                <li v-for="sp in feed.community.nativeTrees.species" :key="sp.id" class="text-sm text-gray-800">
+                  {{ sp.name }} <span class="text-gray-400 italic">{{ sp.scientificName }}</span>
+                </li>
+              </ul>
+            </details>
+            <NuxtLink to="/faq#native-trees" class="block text-sm text-green-600 hover:text-green-700 font-medium mt-3">
+              Why native trees? →
             </NuxtLink>
           </section>
         </aside>

@@ -9,6 +9,8 @@ const authUserId = useAuthUserId()
 
 const species = ref<any[]>([])
 const communities = ref<any[]>([])
+// Every community, for the native tree lists of the ones above yours.
+const allCommunities = ref<{ id: string, name: string, parent_community_id: string | null, native_species_ids: string[] }[]>([])
 const profile = ref<any>(null)
 const loading = ref(true)
 const submitting = ref(false)
@@ -31,12 +33,14 @@ const { locate, locating, error: locationError } = useCurrentLocation()
 onMounted(async () => {
   if (!authUserId.value) { return }
 
-  const [speciesRes, profileRes] = await Promise.all([
+  const [speciesRes, profileRes, communitiesRes] = await Promise.all([
     supabase.from('tree_species').select('*').order('common_name'),
     supabase.from('profiles').select('*').eq('auth_user_id', authUserId.value).single(),
+    supabase.from('communities').select('id, name, parent_community_id, native_species_ids'),
   ])
 
   species.value = speciesRes.data || []
+  allCommunities.value = communitiesRes.data || []
   profile.value = profileRes.data
 
   if (profileRes.data) {
@@ -45,10 +49,17 @@ onMounted(async () => {
       .select('communities(*)')
       .eq('profile_id', profileRes.data.id)
     communities.value = commData?.map((cm: any) => cm.communities).filter(Boolean) || []
+    if (communities.value.length === 1) { form.community_id = communities.value[0].id }
   }
 
   loading.value = false
 })
+
+// Species native to the chosen community, listed first in the picker.
+const nativeSource = computed(() => nativeListSource(allCommunities.value, form.community_id))
+const nativeIds = computed(() => new Set(nativeSource.value?.native_species_ids ?? []))
+const nativeSpecies = computed(() => species.value.filter(sp => nativeIds.value.has(sp.id)))
+const otherSpecies = computed(() => species.value.filter(sp => !nativeIds.value.has(sp.id)))
 
 async function useMyLocation() {
   const point = await locate()
@@ -105,6 +116,9 @@ async function handleSubmit() {
       </h1>
       <p class="text-gray-600 mt-1">
         Log a new tree planting and add it to the map.
+        <NuxtLink to="/faq#proof" class="text-green-700 underline">
+          How are logs checked?
+        </NuxtLink>
       </p>
     </div>
 
@@ -138,23 +152,6 @@ async function handleSubmit() {
         {{ error }}
       </div>
 
-      <!-- Species -->
-      <div>
-        <label for="species" class="block text-sm font-medium text-gray-700 mb-1">Tree species</label>
-        <select
-          id="species"
-          v-model="form.species_id"
-          class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition bg-white"
-        >
-          <option value="">
-            Select a species (optional)
-          </option>
-          <option v-for="sp in species" :key="sp.id" :value="sp.id">
-            {{ sp.common_name }} ({{ sp.scientific_name }})
-          </option>
-        </select>
-      </div>
-
       <!-- Community -->
       <div>
         <label for="community" class="block text-sm font-medium text-gray-700 mb-1">Community</label>
@@ -176,6 +173,46 @@ async function handleSubmit() {
             {{ c.name }}
           </option>
         </select>
+      </div>
+
+      <!-- Species -->
+      <div>
+        <label for="species" class="block text-sm font-medium text-gray-700 mb-1">Tree species</label>
+        <p v-if="nativeSpecies.length" class="text-xs text-gray-500 mb-1.5">
+          Trees native to {{ nativeSource?.name }} are listed first: they support far more wildlife.
+          <NuxtLink to="/faq#native-trees" class="text-green-700 underline">
+            Why native?
+          </NuxtLink>
+        </p>
+        <select
+          id="species"
+          v-model="form.species_id"
+          class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition bg-white"
+        >
+          <option value="">
+            Select a species (optional)
+          </option>
+          <template v-if="nativeSpecies.length">
+            <optgroup :label="`🌿 Native to ${nativeSource?.name}`">
+              <option v-for="sp in nativeSpecies" :key="sp.id" :value="sp.id">
+                {{ sp.common_name }} ({{ sp.scientific_name }})
+              </option>
+            </optgroup>
+            <optgroup label="Other species">
+              <option v-for="sp in otherSpecies" :key="sp.id" :value="sp.id">
+                {{ sp.common_name }} ({{ sp.scientific_name }})
+              </option>
+            </optgroup>
+          </template>
+          <template v-else>
+            <option v-for="sp in species" :key="sp.id" :value="sp.id">
+              {{ sp.common_name }} ({{ sp.scientific_name }})
+            </option>
+          </template>
+        </select>
+        <p v-if="form.species_id && nativeIds.has(form.species_id)" class="text-xs text-green-700 mt-1">
+          🌿 Native here: counts towards the Native Planter badge.
+        </p>
       </div>
 
       <!-- Location -->

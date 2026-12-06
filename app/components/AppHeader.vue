@@ -12,6 +12,7 @@ const navItems = [
   { to: '/climate-change', label: 'Climate change & trees' },
   { to: '/what-can-i-do', label: 'What can I do?' },
   { to: '/who-we-are', label: 'Who we are' },
+  { to: '/faq', label: 'FAQ' },
   { to: '/contact', label: 'Contact' },
 ]
 

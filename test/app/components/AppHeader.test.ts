@@ -32,7 +32,7 @@ describe('AppHeader', () => {
     const { wrapper } = await render()
     const menu = wrapper.find('nav').findAll('a').map(a => a.attributes('href'))
 
-    expect(menu).toEqual(['/', '/climate-change', '/what-can-i-do', '/who-we-are', '/contact'])
+    expect(menu).toEqual(['/', '/climate-change', '/what-can-i-do', '/who-we-are', '/faq', '/contact'])
   })
 
   it('shows a login link and no logout to an anonymous visitor', async () => {

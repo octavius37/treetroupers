@@ -42,9 +42,11 @@ export type Database = {
           geojson_area: Json | null
           id: string
           name: string
+          native_species_ids: string[]
           parent_community_id: string | null
           slug: string
           type: string
+          useful_links: Json
         }
         Insert: {
           boundary?: unknown
@@ -53,9 +55,11 @@ export type Database = {
           geojson_area?: Json | null
           id?: string
           name: string
+          native_species_ids?: string[]
           parent_community_id?: string | null
           slug: string
           type?: string
+          useful_links?: Json
         }
         Update: {
           boundary?: unknown
@@ -64,9 +68,11 @@ export type Database = {
           geojson_area?: Json | null
           id?: string
           name?: string
+          native_species_ids?: string[]
           parent_community_id?: string | null
           slug?: string
           type?: string
+          useful_links?: Json
         }
         Relationships: [
           {
@@ -450,6 +456,8 @@ export type Database = {
           bio: string | null
           created_at: string
           display_name: string | null
+          earned_reminder_sent_at: string | null
+          earned_tree_reminders: boolean
           id: string
           role: Database["public"]["Enums"]["user_role"]
           total_points: number
@@ -460,6 +468,8 @@ export type Database = {
           bio?: string | null
           created_at?: string
           display_name?: string | null
+          earned_reminder_sent_at?: string | null
+          earned_tree_reminders?: boolean
           id?: string
           role?: Database["public"]["Enums"]["user_role"]
           total_points?: number
@@ -470,6 +480,8 @@ export type Database = {
           bio?: string | null
           created_at?: string
           display_name?: string | null
+          earned_reminder_sent_at?: string | null
+          earned_tree_reminders?: boolean
           id?: string
           role?: Database["public"]["Enums"]["user_role"]
           total_points?: number
@@ -785,6 +797,14 @@ export type Database = {
         Returns: string
       }
       badge_progress: { Args: { p_profile_id: string }; Returns: Json }
+      earned_tree_reminder_recipients: {
+        Args: never
+        Returns: {
+          display_name: string
+          email: string
+          profile_id: string
+        }[]
+      }
       hit_rate_limit: {
         Args: { p_key: string; p_limit: number; p_window_seconds: number }
         Returns: boolean
@@ -834,6 +854,10 @@ export type Database = {
         Returns: Json
       }
       member_tree_map: { Args: { p_viewer: string }; Returns: Json }
+      native_species_for: {
+        Args: { p_community_id: string }
+        Returns: string[]
+      }
       orphaned_tree_photos: {
         Args: { p_limit?: number; p_older_than_hours?: number }
         Returns: string[]

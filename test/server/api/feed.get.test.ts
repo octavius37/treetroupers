@@ -204,4 +204,44 @@ describe('GET /api/dashboard/feed', () => {
     expect(error.statusCode).toBe(500)
     expect(error.message).toBe('boom')
   })
+
+  it('shows links from the community and those above it, and the nearest native tree list', async () => {
+    const supabase = withTables({
+      communities: {
+        data: [
+          {
+            ...COMMUNITIES[0],
+            native_species_ids: ['oak'],
+            useful_links: [{ label: 'Free trees', url: 'https://trees.example/' }, { label: 'Same', url: 'https://lombok.example/' }],
+          },
+          { ...COMMUNITIES[1], native_species_ids: [], useful_links: [{ label: 'Lombok garden', url: 'https://lombok.example/' }] },
+        ],
+      },
+      tree_species: { data: [{ id: 'oak', common_name: 'English Oak', scientific_name: 'Quercus robur' }] },
+    })
+    setQuery({ community_id: 'lombok' })
+
+    const result = await handler(createTestEvent())
+
+    expect(result.community?.usefulLinks).toEqual([
+      { label: 'Lombok garden', url: 'https://lombok.example/' },
+      { label: 'Free trees', url: 'https://trees.example/' },
+    ])
+    expect(result.community?.nativeTrees).toEqual({
+      from: 'Utrecht',
+      species: [{ id: 'oak', name: 'English Oak', scientificName: 'Quercus robur' }],
+    })
+    expect(supabase.callFor('tree_species').filters).toContainEqual({ method: 'in', column: 'id', value: ['oak'] })
+  })
+
+  it('has no native trees when no community above has a list', async () => {
+    const supabase = withTables()
+    setQuery({ community_id: 'lombok' })
+
+    const result = await handler(createTestEvent())
+
+    expect(result.community?.nativeTrees).toBeNull()
+    expect(result.community?.usefulLinks).toEqual([])
+    expect(supabase.callsFor('tree_species')).toHaveLength(0)
+  })
 })
