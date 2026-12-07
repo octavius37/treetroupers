@@ -14,6 +14,7 @@ const saved = ref(false)
 const form = reactive({
   display_name: '',
   bio: '',
+  earned_tree_reminders: true,
 })
 
 const passwordForm = reactive({
@@ -62,6 +63,7 @@ onMounted(async () => {
   if (data) {
     form.display_name = data.display_name || ''
     form.bio = data.bio || ''
+    form.earned_tree_reminders = data.earned_tree_reminders ?? true
   }
   loading.value = false
 })
@@ -74,7 +76,7 @@ async function handleSave() {
   try {
     await $fetch('/api/dashboard/profile', {
       method: 'PUT',
-      body: { display_name: form.display_name, bio: form.bio },
+      body: { display_name: form.display_name, bio: form.bio, earned_tree_reminders: form.earned_tree_reminders },
     })
     saved.value = true
     setTimeout(() => saved.value = false, 3000)
@@ -203,7 +205,7 @@ async function handleDeleteAccount() {
       <!-- Form -->
       <form class="space-y-5" @submit.prevent="handleSave">
         <div>
-          <label for="profile-name" class="block text-sm font-medium text-gray-700 mb-1">Display Name</label>
+          <label for="profile-name" class="block text-sm font-medium text-gray-700 mb-1">Display name</label>
           <input
             id="profile-name"
             v-model="form.display_name"
@@ -225,22 +227,30 @@ async function handleDeleteAccount() {
           />
         </div>
 
+        <label class="flex items-start gap-3 text-sm text-gray-700">
+          <input v-model="form.earned_tree_reminders" type="checkbox" class="mt-0.5 rounded text-green-600">
+          <span>
+            Email me a monthly reminder to log my earned trees
+            <span class="block text-xs text-gray-500">Only sent if you've logged trees from apps like Ecosia before, and not when you've logged some in the last few weeks.</span>
+          </span>
+        </label>
+
         <div class="flex items-center gap-3">
           <button
             type="submit"
             :disabled="saving"
             class="bg-green-600 text-white px-6 py-2.5 rounded-full font-medium hover:bg-green-700 transition-colors disabled:opacity-50"
           >
-            {{ saving ? 'Saving...' : 'Save Changes' }}
+            {{ saving ? 'Saving...' : 'Save changes' }}
           </button>
           <span v-if="saved" class="text-sm text-green-600">Saved!</span>
         </div>
       </form>
 
-      <!-- Change Password -->
+      <!-- Change password -->
       <div class="border-t border-gray-200 pt-8">
         <h2 class="text-lg font-semibold text-gray-900 mb-4">
-          Change Password
+          Change password
         </h2>
         <form class="space-y-5" @submit.prevent="handleChangePassword">
           <div v-if="passwordError" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
@@ -248,7 +258,7 @@ async function handleDeleteAccount() {
           </div>
 
           <div>
-            <label for="current-password" class="block text-sm font-medium text-gray-700 mb-1">Current Password</label>
+            <label for="current-password" class="block text-sm font-medium text-gray-700 mb-1">Current password</label>
             <input
               id="current-password"
               v-model="passwordForm.currentPassword"
@@ -260,7 +270,7 @@ async function handleDeleteAccount() {
           </div>
 
           <div>
-            <label for="new-password" class="block text-sm font-medium text-gray-700 mb-1">New Password</label>
+            <label for="new-password" class="block text-sm font-medium text-gray-700 mb-1">New password</label>
             <input
               id="new-password"
               v-model="passwordForm.newPassword"
@@ -274,7 +284,7 @@ async function handleDeleteAccount() {
           </div>
 
           <div>
-            <label for="confirm-new-password" class="block text-sm font-medium text-gray-700 mb-1">Confirm New Password</label>
+            <label for="confirm-new-password" class="block text-sm font-medium text-gray-700 mb-1">Confirm new password</label>
             <input
               id="confirm-new-password"
               v-model="passwordForm.confirmPassword"
@@ -293,7 +303,7 @@ async function handleDeleteAccount() {
               :disabled="passwordSaving"
               class="bg-green-600 text-white px-6 py-2.5 rounded-full font-medium hover:bg-green-700 transition-colors disabled:opacity-50"
             >
-              {{ passwordSaving ? 'Updating...' : 'Update Password' }}
+              {{ passwordSaving ? 'Updating...' : 'Update password' }}
             </button>
             <span v-if="passwordSaved" class="text-sm text-green-600">Password updated!</span>
           </div>
@@ -306,7 +316,7 @@ async function handleDeleteAccount() {
           class="text-sm text-red-600 hover:text-red-700 font-medium"
           @click="handleLogout"
         >
-          Sign Out
+          Sign out
         </button>
       </div>
 

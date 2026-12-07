@@ -16,7 +16,11 @@ const success = ref(false)
 const agreed = ref(false)
 
 watch(user, (val) => {
-  if (val) { navigateTo('/dashboard') }
+  if (val) {
+    // Back to an invite link opened before signing in, if there was one.
+    const invite = import.meta.client ? takePendingInvite() : null
+    navigateTo(invite ? `/join/${invite}` : '/dashboard')
+  }
 }, { immediate: true })
 
 async function handleRegister() {
@@ -92,7 +96,7 @@ async function handleRegister() {
           </div>
 
           <div>
-            <label for="reg-name" class="block text-sm font-medium text-gray-700 mb-1">Display Name</label>
+            <label for="reg-name" class="block text-sm font-medium text-gray-700 mb-1">Display name</label>
             <input
               id="reg-name"
               v-model="displayName"
@@ -132,7 +136,7 @@ async function handleRegister() {
           </div>
 
           <div>
-            <label for="reg-confirm" class="block text-sm font-medium text-gray-700 mb-1">Confirm Password</label>
+            <label for="reg-confirm" class="block text-sm font-medium text-gray-700 mb-1">Confirm password</label>
             <input
               id="reg-confirm"
               v-model="confirmPassword"
@@ -160,7 +164,7 @@ async function handleRegister() {
             :disabled="loading || !agreed"
             class="w-full bg-green-600 text-white py-3 rounded-full font-medium hover:bg-green-700 transition-colors disabled:opacity-50"
           >
-            {{ loading ? 'Creating account...' : 'Create Account' }}
+            {{ loading ? 'Creating account...' : 'Create account' }}
           </button>
         </form>
 

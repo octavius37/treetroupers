@@ -1,4 +1,3 @@
-import type { NavPageNode } from '~/utils/navTree'
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { computed, ref } from 'vue'
@@ -6,17 +5,11 @@ import AppHeader from '~/components/AppHeader.vue'
 
 const user = ref<Record<string, unknown> | null>(null)
 const isAdmin = ref(false)
-const navPages = ref<NavPageNode[]>([])
 const signOut = vi.fn()
 
 mockNuxtImport('useSupabaseUser', () => () => user)
 mockNuxtImport('useSupabaseClient', () => () => ({ auth: { signOut } }))
 mockNuxtImport('useUserRole', () => () => ({ isAdmin: computed(() => isAdmin.value) }))
-mockNuxtImport('useNavPages', () => () => ({ data: navPages }))
-
-function node(title: string, slug: string, children: NavPageNode[] = []): NavPageNode {
-  return { id: slug, title, to: `/${slug}`, children }
-}
 
 async function render() {
   const wrapper = await mountSuspended(AppHeader)
@@ -30,37 +23,16 @@ describe('AppHeader', () => {
   beforeEach(() => {
     user.value = null
     isAdmin.value = false
-    navPages.value = []
     signOut.mockReset()
   })
 
-  it('always renders the static links, independent of CMS content', async () => {
-    const { hrefs } = await render()
+  // The menu is defined in AppHeader and nowhere else: CMS pages never add
+  // themselves to it.
+  it('shows exactly the menu defined in code', async () => {
+    const { wrapper } = await render()
+    const menu = wrapper.find('nav').findAll('a').map(a => a.attributes('href'))
 
-    expect(hrefs()).toEqual(expect.arrayContaining([
-      '/',
-      '/climate-change',
-      '/what-can-i-do',
-      '/who-we-are',
-      '/contact',
-    ]))
-  })
-
-  it('appends CMS-managed nav pages', async () => {
-    navPages.value = [node('Resources', 'resources')]
-
-    const { hrefs } = await render()
-
-    expect(hrefs()).toContain('/resources')
-  })
-
-  it('renders child pages as dropdown entries', async () => {
-    navPages.value = [node('Resources', 'resources', [node('Guides', 'guides')])]
-
-    const { wrapper, hrefs } = await render()
-
-    expect(hrefs()).toContain('/guides')
-    expect(wrapper.text()).toContain('Guides')
+    expect(menu).toEqual(['/', '/climate-change', '/what-can-i-do', '/who-we-are', '/faq', '/contact'])
   })
 
   it('shows a login link and no logout to an anonymous visitor', async () => {

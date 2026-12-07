@@ -6,12 +6,26 @@ useHead({ title: 'Community feed' })
 
 interface Feed {
   communities: { id: string, name: string }[]
-  community: { id: string, name: string, description: string | null, isMember: boolean, canPost: boolean } | null
+  community: {
+    id: string
+    name: string
+    description: string | null
+    isMember: boolean
+    canPost: boolean
+    isPrivate: boolean
+    inviteCode: string | null
+    canRenewInvite: boolean
+    usefulLinks: { label: string, url: string }[]
+    nativeTrees: { from: string | null, species: { id: string, name: string, scientificName: string }[] } | null
+  } | null
   stats: { trees: number, treesThisMonth: number, members: number, co2KgPerYear: number } | null
   events: FeedPost[]
   posts: FeedPost[]
   topPlanters: { name: string, avatarUrl: string | null, trees: number }[]
+  competitions?: { id: string, name: string, startsOn: string, endsOn: string, status: 'upcoming' | 'running' | 'finished' }[]
 }
+
+const COMPETITION_STATUS_LABELS = { upcoming: 'Starts soon', running: 'On now', finished: 'Finished' } as const
 
 type Filter = 'all' | 'activity' | 'latest_news' | 'upcoming_events'
 
@@ -129,6 +143,43 @@ function eventTime(date: string) {
   return new Date(date).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' })
 }
 
+// A private community's invite link, for its admins to share.
+const origin = useRequestURL().origin
+const inviteUrl = computed(() => feed.value?.community?.inviteCode
+  ? `${origin}/join/${feed.value.community.inviteCode}`
+  : '')
+const inviteCopied = ref(false)
+async function renewInvite() {
+  const community = feed.value?.community
+  // eslint-disable-next-line no-alert -- the old link stops working
+  if (!community || !confirm('Make a new invite link? The current link will stop working, so anyone who hasn\'t joined yet will need the new one.')) { return }
+  try {
+    const { code } = await $fetch<{ code: string }>(`/api/dashboard/communities/${community.id}/invite`, { method: 'POST' })
+    community.inviteCode = code
+  }
+  catch (e: any) {
+    error.value = e.data?.message || 'Could not make a new link'
+  }
+}
+
+async function copyInvite() {
+  try {
+    await navigator.clipboard.writeText(inviteUrl.value)
+    inviteCopied.value = true
+    setTimeout(() => inviteCopied.value = false, 2000)
+  }
+  catch {
+    // Clipboard blocked: the link is shown, so it can be copied by hand.
+  }
+}
+
+function shortDate(date: string) {
+  return new Date(`${date}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
+}
+function competitionDates(c: { startsOn: string, endsOn: string }) {
+  return `${shortDate(c.startsOn)} – ${shortDate(c.endsOn)}`
+}
+
 watch(selectedId, loadFeed)
 onMounted(loadFeed)
 </script>
@@ -180,7 +231,7 @@ onMounted(loadFeed)
           🌳
         </div>
         <p class="text-green-100 text-sm font-medium uppercase tracking-wider mb-1">
-          Your troupe
+          {{ feed.community.isPrivate ? '🔒 Private troupe' : 'Your troupe' }}
         </p>
         <h1 class="text-3xl sm:text-4xl font-bold mb-2">
           {{ feed.community.name }}
@@ -313,6 +364,51 @@ onMounted(loadFeed)
 
         <!-- Sidebar -->
         <aside class="space-y-6 order-1 lg:order-2">
+          <section v-if="inviteUrl" class="bg-amber-50 border border-amber-200 rounded-2xl p-5">
+            <h2 class="font-semibold text-gray-900 mb-1">
+              Invite link
+            </h2>
+            <p class="text-xs text-gray-600 mb-3">
+              This troupe is private. Share this link with the people you'd like to join; anyone with it can.
+            </p>
+            <div class="flex gap-2">
+              <input :value="inviteUrl" readonly aria-label="Invite link" class="flex-1 min-w-0 px-3 py-2 border border-amber-200 rounded-lg bg-white text-sm" @focus="($event.target as HTMLInputElement).select()">
+              <button type="button" class="px-3 py-2 rounded-lg bg-amber-600 text-white text-sm font-medium hover:bg-amber-700" @click="copyInvite">
+                {{ inviteCopied ? 'Copied' : 'Copy' }}
+              </button>
+            </div>
+            <button v-if="feed.community.canRenewInvite" type="button" class="mt-3 text-xs text-amber-800 hover:text-amber-900 underline" @click="renewInvite">
+              Make a new link (stops this one working)
+            </button>
+          </section>
+
+          <section v-if="feed.competitions?.length || feed.community.canPost" class="bg-white rounded-2xl border border-gray-200 p-5">
+            <h2 class="font-semibold text-gray-900 mb-3">
+              🏆 Competitions
+            </h2>
+            <p v-if="!feed.competitions?.length" class="text-sm text-gray-500">
+              No competitions yet. Start one for teams such as classes or streets.
+            </p>
+            <ul v-else class="space-y-3">
+              <li v-for="c in feed.competitions" :key="c.id">
+                <NuxtLink :to="`/dashboard/competitions/${c.id}`" class="block hover:bg-gray-50 -mx-2 px-2 py-1 rounded-lg">
+                  <span class="block font-medium text-gray-900">{{ c.name }}</span>
+                  <span class="text-xs text-gray-500">
+                    {{ competitionDates(c) }} ·
+                    <span :class="c.status === 'running' ? 'text-green-700 font-medium' : ''">{{ COMPETITION_STATUS_LABELS[c.status] }}</span>
+                  </span>
+                </NuxtLink>
+              </li>
+            </ul>
+            <NuxtLink
+              v-if="feed.community.canPost"
+              :to="{ path: '/dashboard/competitions/new', query: { community: feed.community.id } }"
+              class="block text-sm text-green-600 hover:text-green-700 font-medium mt-4"
+            >
+              ＋ Start a competition
+            </NuxtLink>
+          </section>
+
           <section class="bg-white rounded-2xl border border-gray-200 p-5">
             <h2 class="font-semibold text-gray-900 mb-4">
               Upcoming events
@@ -365,6 +461,45 @@ onMounted(loadFeed)
             </ol>
             <NuxtLink to="/dashboard/leaderboard" class="block text-sm text-green-600 hover:text-green-700 font-medium mt-4">
               Full leaderboard →
+            </NuxtLink>
+          </section>
+
+          <section v-if="feed.community.usefulLinks.length" class="bg-white rounded-2xl border border-gray-200 p-5">
+            <h2 class="font-semibold text-gray-900 mb-3">
+              Useful links
+            </h2>
+            <ul class="space-y-2">
+              <li v-for="link in feed.community.usefulLinks" :key="link.url">
+                <a :href="link.url" target="_blank" rel="noopener noreferrer" class="text-sm text-green-700 hover:text-green-800 underline underline-offset-2">
+                  {{ link.label }} ↗
+                </a>
+              </li>
+            </ul>
+          </section>
+
+          <section v-if="feed.community.nativeTrees?.species.length" class="bg-white rounded-2xl border border-gray-200 p-5">
+            <h2 class="font-semibold text-gray-900 mb-1">
+              🌿 Native trees here
+            </h2>
+            <p class="text-xs text-gray-500 mb-3">
+              Trees that belong here support far more insects and birds than imported ones.
+              <template v-if="feed.community.nativeTrees.from">
+                The list for {{ feed.community.nativeTrees.from }}.
+              </template>
+              Plant 3 for the Native Planter badge.
+            </p>
+            <details>
+              <summary class="text-sm text-green-700 font-medium cursor-pointer">
+                Show all {{ feed.community.nativeTrees.species.length }}
+              </summary>
+              <ul class="mt-2 space-y-1">
+                <li v-for="sp in feed.community.nativeTrees.species" :key="sp.id" class="text-sm text-gray-800">
+                  {{ sp.name }} <span class="text-gray-400 italic">{{ sp.scientificName }}</span>
+                </li>
+              </ul>
+            </details>
+            <NuxtLink to="/faq#native-trees" class="block text-sm text-green-600 hover:text-green-700 font-medium mt-3">
+              Why native trees? →
             </NuxtLink>
           </section>
         </aside>

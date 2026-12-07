@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { communityAncestors, communityDescendants, isFeedCategory } from '~~/server/utils/feed'
+import { communityDescendants, isFeedCategory } from '~~/server/utils/feed'
+import { communityAncestors } from '~~/shared/utils/communities'
 
 // Netherlands ⊃ Utrecht ⊃ { Lombok, Oost }, plus an unrelated Amsterdam.
 const COMMUNITIES = [

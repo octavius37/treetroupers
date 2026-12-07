@@ -16,7 +16,7 @@ const { data: stats, status } = useFetch<{
   <div>
     <div class="mb-8">
       <h1 class="text-2xl font-bold text-gray-900">
-        CMS Overview
+        CMS overview
       </h1>
       <p class="text-gray-600 mt-1">
         Manage your tree troupe content and data.
@@ -107,7 +107,7 @@ const { data: stats, status } = useFetch<{
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         <NuxtLink to="/cms/pages" class="bg-green-600 text-white rounded-xl p-5 hover:bg-green-700 transition-colors">
           <div class="font-semibold mb-1">
-            Manage Pages
+            Manage pages
           </div>
           <div class="text-sm text-green-100">
             Create and edit CMS content
@@ -115,7 +115,7 @@ const { data: stats, status } = useFetch<{
         </NuxtLink>
         <NuxtLink to="/cms/communities" class="bg-white border border-gray-200 rounded-xl p-5 hover:border-green-300 transition-colors">
           <div class="font-semibold text-gray-900 mb-1">
-            Manage Communities
+            Manage communities
           </div>
           <div class="text-sm text-gray-500">
             Add, edit or remove troupes
@@ -123,7 +123,7 @@ const { data: stats, status } = useFetch<{
         </NuxtLink>
         <NuxtLink to="/cms/tree-species" class="bg-white border border-gray-200 rounded-xl p-5 hover:border-green-300 transition-colors">
           <div class="font-semibold text-gray-900 mb-1">
-            Tree Species
+            Tree species
           </div>
           <div class="text-sm text-gray-500">
             Manage the species database
@@ -131,7 +131,7 @@ const { data: stats, status } = useFetch<{
         </NuxtLink>
         <NuxtLink to="/cms/trees" class="bg-white border border-gray-200 rounded-xl p-5 hover:border-green-300 transition-colors">
           <div class="font-semibold text-gray-900 mb-1">
-            Verify Trees
+            Verify trees
           </div>
           <div class="text-sm text-gray-500">
             Review and verify tree plantings
@@ -141,11 +141,11 @@ const { data: stats, status } = useFetch<{
 
       <!-- Recent Activity -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- Recent Users -->
+        <!-- Recent users -->
         <div class="bg-white rounded-xl border border-gray-200">
           <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
             <h2 class="font-semibold text-gray-900">
-              Recent Users
+              Recent users
             </h2>
             <NuxtLink to="/cms/users" class="text-sm text-green-600 hover:text-green-700 font-medium">
               View all →
@@ -174,11 +174,11 @@ const { data: stats, status } = useFetch<{
           </div>
         </div>
 
-        <!-- Recent Trees -->
+        <!-- Recent trees -->
         <div class="bg-white rounded-xl border border-gray-200">
           <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
             <h2 class="font-semibold text-gray-900">
-              Recent Trees
+              Recent trees
             </h2>
             <NuxtLink to="/cms/trees" class="text-sm text-green-600 hover:text-green-700 font-medium">
               View all →

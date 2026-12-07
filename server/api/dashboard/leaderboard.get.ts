@@ -31,7 +31,12 @@ export default defineEventHandler(async (event) => {
 
   let communityIds: string[] | null = null
   if (typeof communityId === 'string' && communityId) {
-    const { data: communities } = await client.from('communities').select('id, parent_community_id')
+    const { data: communities } = await client.from('communities').select('id, parent_community_id, is_private')
+    const community = communities?.find(c => c.id === communityId)
+    // A private community's board is for its members only.
+    if (!community || (me && !canSeeCommunity(community, await memberCommunityIds(event, me.id)))) {
+      throw createError({ statusCode: 404, message: 'Community not found' })
+    }
     communityIds = [communityId, ...communityDescendants(communities ?? [], communityId)]
   }
 

@@ -64,7 +64,7 @@ export default defineEventHandler(async (event) => {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      from: process.env.RESEND_FROM || 'tree troupe Contact Form <onboarding@resend.dev>',
+      from: process.env.RESEND_FROM || 'tree troupe contact form <onboarding@resend.dev>',
       to: 'treetroupe@protonmail.com',
       reply_to: email,
       subject: `[Contact form] ${subject}`,

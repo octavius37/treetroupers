@@ -25,13 +25,16 @@ let firstTreeId: string
 
 // Photos have to be the user's own uploads; the handler builds this prefix the
 // same way, and nothing fetches the file, so it needn't exist in Storage.
+// A date inside the 3-month window, whenever the tests run.
+const RECENT = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+
 function photoFor(user: User) {
   return serviceClient.storage.from('tree-photos').getPublicUrl(`${user.id}/${randomUUID()}.jpg`).data.publicUrl
 }
 
 function logAs(user: User, body: Record<string, unknown>) {
   Object.assign(globalThis, { authUserId: vi.fn().mockResolvedValue(user.id) })
-  setRequestBody({ photo_url: photoFor(user), planted_at: '2026-08-11', ...body })
+  setRequestBody({ photo_url: photoFor(user), planted_at: RECENT, confirmed: true, ...body })
   return handler(createTestEvent())
 }
 
@@ -117,8 +120,9 @@ describe('logging a planted tree', () => {
       lat: 52.3676,
       lng: 4.9041,
       notes: 'Planted by the canal',
-      planted_at: '2026-08-11',
+      planted_at: RECENT,
       photo_url: photo,
+      confirmed: true,
     })
 
     const returned = await handler(createTestEvent())
@@ -146,7 +150,7 @@ describe('logging a planted tree', () => {
     // prove the handler wrote the point in (lng lat) order.
     expect(tree!.lat).toBeCloseTo(52.3676, 6)
     expect(tree!.lng).toBeCloseTo(4.9041, 6)
-    expect(tree!.planted_at.startsWith('2026-08-11')).toBe(true)
+    expect(tree!.planted_at.startsWith(RECENT)).toBe(true)
   })
 
   it('makes the tree readable by other members, but leaves it off the leaderboard until approved', async () => {

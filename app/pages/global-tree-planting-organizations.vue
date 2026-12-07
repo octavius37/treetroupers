@@ -30,55 +30,20 @@ useSeoMeta({ description: 'Trusted organisations planting trees around the world
           For those with limited space or time, a number of well-established nonprofits make it easy to fund global reforestation at scale. Here is our review of some of the best.
         </p>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div class="border border-gray-200 rounded-2xl p-6">
-            <ImageSlot alt="Organization logo placeholder" class="w-full h-32 rounded-xl object-contain bg-gray-100 mb-4" />
+          <div
+            v-for="(org, i) in PLANTING_ORGANISATIONS"
+            :key="org.name"
+            class="border border-gray-200 rounded-2xl p-6"
+            :class="{ 'md:col-span-2': i === PLANTING_ORGANISATIONS.length - 1 && PLANTING_ORGANISATIONS.length % 2 === 1 }"
+          >
+            <OrgWordmark v-bind="org.mark" />
             <h3 class="text-xl font-semibold text-gray-900 mb-2">
-              One Tree Planted
+              {{ org.name }}
             </h3>
             <p class="text-gray-600 leading-relaxed mb-4">
-              Perhaps the most accessible option, operating on a simple model of $1 per tree planted across projects in over 80 countries. Founded in 2014 to create a straightforward avenue for individuals and businesses to give back and aid in global reforestation.
+              {{ org.description }}
             </p>
-            <a href="https://www.onetreeplanted.org" target="_blank" rel="noopener noreferrer" class="text-green-600 font-medium text-sm hover:text-green-700">Visit website →</a>
-          </div>
-          <div class="border border-gray-200 rounded-2xl p-6">
-            <ImageSlot alt="Organization logo placeholder" class="w-full h-32 rounded-xl object-contain bg-gray-100 mb-4" />
-            <h3 class="text-xl font-semibold text-gray-900 mb-2">
-              Eden: People + Planet
-            </h3>
-            <p class="text-gray-600 leading-relaxed mb-4">
-              Takes a broader approach, supporting community-led restoration activities including indigenous tree planting, fire prevention, and sustainable agriculture training in some of the world's most important ecosystems.
-            </p>
-            <a href="https://www.eden-plus.org" target="_blank" rel="noopener noreferrer" class="text-green-600 font-medium text-sm hover:text-green-700">Visit website →</a>
-          </div>
-          <div class="border border-gray-200 rounded-2xl p-6">
-            <ImageSlot alt="Organization logo placeholder" class="w-full h-32 rounded-xl object-contain bg-gray-100 mb-4" />
-            <h3 class="text-xl font-semibold text-gray-900 mb-2">
-              WeForest
-            </h3>
-            <p class="text-gray-600 leading-relaxed mb-4">
-              Focuses on science-led landscape restoration, working in partnership with governments, local organisations, and communities on the ground in tropical regions and biodiversity hotspots — with the goal not merely of planting trees but of restoring entire landscapes and protecting them from deforestation over the long term.
-            </p>
-            <a href="https://www.weforest.org" target="_blank" rel="noopener noreferrer" class="text-green-600 font-medium text-sm hover:text-green-700">Visit website →</a>
-          </div>
-          <div class="border border-gray-200 rounded-2xl p-6">
-            <ImageSlot alt="Organization logo placeholder" class="w-full h-32 rounded-xl object-contain bg-gray-100 mb-4" />
-            <h3 class="text-xl font-semibold text-gray-900 mb-2">
-              TreeSisters
-            </h3>
-            <p class="text-gray-600 leading-relaxed mb-4">
-              Channels donations specifically into tropical reforestation, funding ethical, community-led planting projects that empower women and support local and indigenous communities, with 80% of monthly donations going directly to reforestation partner programmes.
-            </p>
-            <a href="https://www.treesisters.org" target="_blank" rel="noopener noreferrer" class="text-green-600 font-medium text-sm hover:text-green-700">Visit website →</a>
-          </div>
-          <div class="border border-gray-200 rounded-2xl p-6 col-span-2">
-            <ImageSlot alt="Organization logo placeholder" class="w-full h-32 rounded-xl object-contain bg-gray-100 mb-4" />
-            <h3 class="text-xl font-semibold text-gray-900 mb-2">
-              Trees for the Future
-            </h3>
-            <p class="text-gray-600 leading-relaxed mb-4">
-              Links tree planting to poverty alleviation, training farmers across Sub-Saharan Africa to plant, protect, and grow trees as a route to sustainable livelihoods — having already planted over 190 million trees and improved food security for over 150,000 people.
-            </p>
-            <a href="https://trees.org" target="_blank" rel="noopener noreferrer" class="text-green-600 font-medium text-sm hover:text-green-700">Visit website →</a>
+            <a :href="org.href" target="_blank" rel="noopener noreferrer" class="text-green-600 font-medium text-sm hover:text-green-700">Visit website →</a>
           </div>
         </div>
         <p class="text-gray-500 text-sm italic text-center mt-12">

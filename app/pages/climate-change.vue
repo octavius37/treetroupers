@@ -78,6 +78,8 @@ useSeoMeta({ description: 'How trees help fight climate change, and how tree tro
       </div>
     </section>
 
+    <MoreThanCarbon />
+
     <section class="relative h-[400px] overflow-hidden">
       <ImageSlot src="/images/climate-change-vista-banner.webp" alt="Lone tree on a hillside at sunset" class="absolute inset-0 w-full h-full object-cover" />
       <div class="relative z-10 h-full max-w-6xl mx-auto px-6 pt-10 flex items-start justify-between gap-6 flex-wrap">

@@ -15,6 +15,14 @@ export default defineEventHandler(async (event) => {
 
   if (profileError || !profile) { throw createError({ statusCode: 404, message: 'Profile not found' }) }
 
+  // Private communities are joined with an invite link (POST /api/dashboard/join).
+  const { data: community } = await client
+    .from('communities')
+    .select('id, is_private')
+    .eq('id', body?.community_id)
+    .maybeSingle()
+  if (!community || community.is_private) { throw createError({ statusCode: 404, message: 'Community not found' }) }
+
   const { error } = await client
     .from('community_members')
     .insert({ community_id: body.community_id, profile_id: profile.id })

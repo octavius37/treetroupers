@@ -3,7 +3,7 @@ definePageMeta({ layout: 'default' })
 useHead({ title: 'Terms of use' })
 useSeoMeta({ description: 'The rules for using tree troupe: your account, what you post, points and rewards.' })
 
-const UPDATED = '12 November 2026'
+const UPDATED = '7 December 2026'
 </script>
 
 <template>
@@ -16,7 +16,7 @@ const UPDATED = '12 November 2026'
     </p>
 
     <p class="mb-6">
-      tree troupe is a free community platform for logging and celebrating trees. By creating an account you
+      Welcome to tree troupe, a free community platform for logging and celebrating trees. By creating an account you
       agree to these terms. Questions? Email
       <a href="mailto:treetroupe@protonmail.com" class="text-green-700 underline">treetroupe@protonmail.com</a>.
     </p>
@@ -62,6 +62,15 @@ const UPDATED = '12 November 2026'
     </p>
 
     <h2 class="text-xl font-semibold text-gray-900 mt-10 mb-3">
+      Private communities and competitions
+    </h2>
+    <ul class="list-disc pl-6 my-4 space-y-2">
+      <li>A private community is joined with its invite link. Anyone who has the link can join, so share it only with the people you mean to invite. Its admins can ask us for a new link, which stops the old one working.</li>
+      <li>Community admins can run competitions between teams, such as classes. Children under 16 can't have accounts, so a parent or teacher logs trees on their behalf, from their own account.</li>
+      <li>Any prize is offered and handed out by the competition's organisers or sponsor, not by tree troupe. We aren't responsible for prizes, and organisers decide any dispute about who won.</li>
+    </ul>
+
+    <h2 class="text-xl font-semibold text-gray-900 mt-10 mb-3">
       Decisions and complaints
     </h2>
     <p class="mb-4">
@@ -75,7 +84,7 @@ const UPDATED = '12 November 2026'
       The service and our liability
     </h2>
     <p class="mb-4">
-      tree troupe is free and run by volunteers. It isn't a company or a registered organisation. We provide it
+      We run tree troupe for free, as volunteers. It isn't a company or a registered organisation. We provide it
       "as is" and "as available": we'll do our best to keep it running and your data safe, but we can't promise
       it will always be available, accurate or error-free, and we may change or stop it at any time.
     </p>

@@ -15,7 +15,11 @@ const unconfirmed = ref(false)
 const resent = ref(false)
 
 watch(user, (val) => {
-  if (val) { navigateTo('/dashboard') }
+  if (val) {
+    // Back to an invite link opened before signing in, if there was one.
+    const invite = import.meta.client ? takePendingInvite() : null
+    navigateTo(invite ? `/join/${invite}` : '/dashboard')
+  }
 }, { immediate: true })
 
 async function handleLogin() {
@@ -109,7 +113,7 @@ async function resendConfirmation() {
           :disabled="loading"
           class="w-full bg-green-600 text-white py-3 rounded-full font-medium hover:bg-green-700 transition-colors disabled:opacity-50"
         >
-          {{ loading ? 'Signing in...' : 'Sign In' }}
+          {{ loading ? 'Signing in...' : 'Sign in' }}
         </button>
       </form>
 

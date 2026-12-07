@@ -7,6 +7,7 @@ interface Community {
   name: string
   description: string | null
   parent_community_id: string | null
+  is_private: boolean
   community_members: { count: number }[]
 }
 
@@ -22,7 +23,7 @@ const error = ref('')
 
 const requesting = ref(false)
 const requestSent = ref(false)
-const request = reactive({ name: '', area: '', description: '', parent_community_id: '' })
+const request = reactive({ name: '', area: '', description: '', parent_community_id: '', is_private: false })
 
 const nameById = computed(() => new Map(allCommunities.value.map(c => [c.id, c.name])))
 
@@ -48,7 +49,7 @@ onMounted(async () => {
   const { data: profileData } = await supabase.from('profiles').select('id').eq('auth_user_id', authUserId.value).single()
 
   const [commRes, myCommRes] = await Promise.all([
-    supabase.from('communities').select('id, name, description, parent_community_id, community_members(count)').order('name'),
+    supabase.from('communities').select('id, name, description, parent_community_id, is_private, community_members(count)').order('name'),
     profileData
       ? supabase.from('community_members').select('community_id, role').eq('profile_id', profileData.id)
       : { data: [] },
@@ -93,7 +94,7 @@ async function sendRequest() {
   error.value = ''
   try {
     await $fetch('/api/dashboard/community-requests', { method: 'POST', body: request })
-    Object.assign(request, { name: '', area: '', description: '', parent_community_id: '' })
+    Object.assign(request, { name: '', area: '', description: '', parent_community_id: '', is_private: false })
     requestSent.value = true
     requesting.value = false
   }
@@ -163,6 +164,13 @@ async function sendRequest() {
         <label for="req-description" class="block text-sm font-medium text-gray-700 mb-1">What's it about? (optional)</label>
         <textarea id="req-description" v-model="request.description" rows="2" maxlength="500" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg resize-y" />
       </div>
+      <label class="sm:col-span-2 flex items-start gap-3 text-sm text-gray-700">
+        <input v-model="request.is_private" type="checkbox" class="mt-0.5 rounded text-green-600">
+        <span>
+          Private: invite only
+          <span class="block text-xs text-gray-500">For a school, club or group of friends. It won't be listed, and people join with an invite link that you share. Good for competitions between classes or teams.</span>
+        </span>
+      </label>
       <div class="sm:col-span-2 flex gap-3">
         <button type="submit" class="bg-green-600 text-white px-5 py-2.5 rounded-full text-sm font-medium hover:bg-green-700">
           Send request
@@ -186,6 +194,7 @@ async function sendRequest() {
         <div class="flex-1">
           <div class="flex items-start justify-between gap-2">
             <h3 class="font-semibold text-gray-900">
+              <span v-if="community.is_private" title="Private: invite only" aria-label="Private">🔒</span>
               {{ community.name }}
             </h3>
             <span
@@ -226,7 +235,7 @@ async function sendRequest() {
             class="w-full bg-green-600 text-white py-2 rounded-full text-sm font-medium hover:bg-green-700 transition-colors"
             @click="joinCommunity(community.id)"
           >
-            Join Community
+            Join community
           </button>
         </div>
       </div>

@@ -19,6 +19,9 @@ export const RATE_LIMITS = {
   'like': { limit: 200, windowSeconds: HOUR },
   'suggestion': { limit: 30, windowSeconds: HOUR },
   'community-request': { limit: 10, windowSeconds: DAY },
+  // Per account, so invite codes can't be guessed by trying many.
+  'join-invite': { limit: 20, windowSeconds: HOUR },
+  'competition': { limit: 20, windowSeconds: DAY },
 } as const
 
 export type RateLimitedAction = keyof typeof RATE_LIMITS

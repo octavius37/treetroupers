@@ -1,3 +1,4 @@
+import type { UsefulLink } from '../../../shared/utils/communities'
 import { serverSupabaseServiceRole } from '#supabase/server'
 
 const POST_COLUMNS = [
@@ -10,6 +11,7 @@ const POST_COLUMNS = [
 
 const POST_LIMIT = 50
 const EVENT_LIMIT = 5
+const COMPETITION_LIMIT = 10
 const TOP_PLANTER_LIMIT = 5
 
 interface PostRow {
@@ -104,32 +106,41 @@ export default defineEventHandler(async (event) => {
 
   const [membershipsRes, communitiesRes] = await Promise.all([
     client.from('community_members').select('community_id, role').eq('profile_id', profile.id),
-    client.from('communities').select('id, name, description, parent_community_id').order('name'),
+    client.from('communities').select('id, name, description, parent_community_id, native_species_ids, useful_links, is_private').order('name'),
   ])
   if (membershipsRes.error) { throw createError({ statusCode: 500, message: membershipsRes.error.message }) }
   if (communitiesRes.error) { throw createError({ statusCode: 500, message: communitiesRes.error.message }) }
 
   const allCommunities = communitiesRes.data ?? []
   const myIds = new Set((membershipsRes.data ?? []).map(m => m.community_id))
+  const myRoles = new Map((membershipsRes.data ?? []).map(m => [m.community_id, m.role]))
   const viewer: Viewer = {
     id: profile.id,
     isSiteAdmin: profile.role === 'admin',
     postsTo: new Set((membershipsRes.data ?? []).filter(m => COMMUNITY_POSTER_ROLES.includes(m.role)).map(m => m.community_id)),
+  }
+  // Private communities exist only for their members (and site admins).
+  const isVisible = (id: string) => {
+    const c = allCommunities.find(x => x.id === id)
+    return !!c && canSeeCommunity(c, myIds, viewer.isSiteAdmin)
   }
   const myCommunities = allCommunities
     .filter(c => myIds.has(c.id))
     .map(c => ({ id: c.id, name: c.name }))
 
   const { community_id: requested } = getQuery(event)
-  const community = allCommunities.find(c => c.id === requested)
+  const community = allCommunities.find(c => c.id === requested && isVisible(c.id))
     ?? allCommunities.find(c => myIds.has(c.id))
 
   if (!community) {
     return { communities: myCommunities, community: null, stats: null, events: [], posts: [], topPlanters: [] }
   }
 
-  const containing = [community.id, ...communityAncestors(allCommunities, community.id)]
-  const inside = [community.id, ...communityDescendants(allCommunities, community.id)]
+  const containing = [community.id, ...communityAncestors(allCommunities, community.id)].filter(isVisible)
+  // Totals count every community inside this one; posts and members come only
+  // from those the viewer can see, so a private community's activity stays in it.
+  const everythingInside = [community.id, ...communityDescendants(allCommunities, community.id)]
+  const inside = everythingInside.filter(isVisible)
 
   const { data: memberRows, error: membersError } = await client
     .from('community_members')
@@ -145,7 +156,16 @@ export default defineEventHandler(async (event) => {
     ...(memberIds.length ? [`and(kind.eq.activity,community_id.is.null,author_id.in.(${memberIds}))`] : []),
   ]
 
-  const [postsRes, eventsRes, statsRes] = await Promise.all([
+  // Links from this community and every community containing it, nearest first.
+  const byId = new Map(allCommunities.map(c => [c.id, c]))
+  const usefulLinks = containing
+    .flatMap(id => (byId.get(id)?.useful_links ?? []) as unknown as UsefulLink[])
+    .filter((link, i, all) => all.findIndex(l => l.url === link.url) === i)
+  const nativeSource = nativeListSource(allCommunities, community.id)
+
+  const canPost = viewer.isSiteAdmin || viewer.postsTo.has(community.id)
+
+  const [postsRes, eventsRes, statsRes, nativeRes, competitionsRes, inviteRes] = await Promise.all([
     client
       .from('feed_posts')
       .select(POST_COLUMNS)
@@ -162,9 +182,26 @@ export default defineEventHandler(async (event) => {
       .limit(EVENT_LIMIT),
     // Totals and top planters are added up in SQL: fetching every tree here
     // would be cut off at PostgREST's 1000-row limit.
-    client.rpc('tree_stats', { p_community_ids: inside, p_top: TOP_PLANTER_LIMIT }),
+    client.rpc('tree_stats', { p_community_ids: everythingInside, p_top: TOP_PLANTER_LIMIT }),
+    nativeSource
+      ? client
+          .from('tree_species')
+          .select('id, common_name, scientific_name')
+          .in('id', nativeSource.native_species_ids)
+          .order('common_name')
+      : { data: [], error: null },
+    client
+      .from('competitions')
+      .select('id, name, starts_on, ends_on')
+      .eq('community_id', community.id)
+      .order('starts_on', { ascending: false })
+      .limit(COMPETITION_LIMIT),
+    // The invite link of a private community, for the people who run it.
+    community.is_private && canPost
+      ? client.from('community_invites').select('code').eq('community_id', community.id).maybeSingle()
+      : { data: null, error: null },
   ])
-  for (const res of [postsRes, eventsRes, statsRes]) {
+  for (const res of [postsRes, eventsRes, statsRes, nativeRes, competitionsRes, inviteRes]) {
     if (res.error) { throw createError({ statusCode: 500, message: res.error.message }) }
   }
 
@@ -182,7 +219,18 @@ export default defineEventHandler(async (event) => {
       name: community.name,
       description: community.description,
       isMember: myIds.has(community.id),
-      canPost: viewer.isSiteAdmin || viewer.postsTo.has(community.id),
+      canPost,
+      isPrivate: community.is_private,
+      inviteCode: (inviteRes.data as { code: string } | null)?.code ?? null,
+      // Moderators see the link; only admins can replace it.
+      canRenewInvite: community.is_private && (viewer.isSiteAdmin || myRoles.get(community.id) === 'admin'),
+      usefulLinks,
+      nativeTrees: nativeSource
+        ? {
+            from: nativeSource.id === community.id ? null : nativeSource.name,
+            species: (nativeRes.data ?? []).map(s => ({ id: s.id, name: s.common_name, scientificName: s.scientific_name })),
+          }
+        : null,
     },
     stats: {
       trees: Number(stats.trees),
@@ -190,6 +238,13 @@ export default defineEventHandler(async (event) => {
       members: memberIds.length,
       co2KgPerYear: Number(stats.co2KgPerYear),
     },
+    competitions: (competitionsRes.data ?? []).map(c => ({
+      id: c.id,
+      name: c.name,
+      startsOn: c.starts_on,
+      endsOn: c.ends_on,
+      status: competitionStatus(c.starts_on, c.ends_on),
+    })),
     events: ((eventsRes.data ?? []) as unknown as PostRow[]).map(row => toPost(row, viewer)),
     posts: ((postsRes.data ?? []) as unknown as PostRow[]).map(row => toPost(row, viewer)),
     topPlanters: stats.topPlanters.map(p => ({ name: p.name, avatarUrl: p.avatarUrl, trees: Number(p.trees) })),

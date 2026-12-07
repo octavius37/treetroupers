@@ -10,14 +10,18 @@ const authUserId = vi.fn()
 const PHOTOS = 'http://127.0.0.1:54421/storage/v1/object/public/tree-photos/'
 const PHOTO_URL = `${PHOTOS}auth-user-1/3f1c2b9e-0000-4000-8000-000000000001.jpg`
 
+// A date inside the 3-month window, whenever the tests run.
+const RECENT = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+
 const VALID_BODY = {
   species_id: 'species-1',
   community_id: 'community-1',
   lat: 52.3676,
   lng: 4.9041,
   notes: 'Planted by the canal',
-  planted_at: '2026-08-11',
+  planted_at: RECENT,
   photo_url: PHOTO_URL,
+  confirmed: true,
 }
 
 function withTables(tables: Record<string, TableConfig> = {}) {
@@ -109,7 +113,7 @@ describe('POST /api/dashboard/trees', () => {
       species_id: 'species-1',
       community_id: 'community-1',
       notes: 'Planted by the canal',
-      planted_at: '2026-08-11',
+      planted_at: RECENT,
     })
   })
 
@@ -229,5 +233,19 @@ describe('POST /api/dashboard/trees', () => {
     await handler(createTestEvent())
 
     expect(supabase.callFor('trees').payload).toMatchObject({ source: 'donated', species_id: 'species-9', quantity: 4 })
+  })
+
+  it.each([
+    ['without the confirmation', { confirmed: undefined }],
+    ['with the confirmation as text', { confirmed: 'true' }],
+    ['dated more than 3 months ago', { planted_at: '2020-01-01' }],
+  ])('throws 400 for a log %s, before touching the database', async (_case, change) => {
+    setRequestBody({ ...VALID_BODY, ...change })
+    const supabase = withTables()
+
+    const error = await captureError(() => handler(createTestEvent()))
+
+    expect(error.statusCode).toBe(400)
+    expect(supabase.calls).toHaveLength(0)
   })
 })

@@ -41,7 +41,7 @@ async function handleSubmit() {
       <div class="absolute inset-0 bg-green-950 opacity-50" />
       <div class="relative z-10 flex items-center justify-center h-full px-6">
         <h1 class="text-4xl md:text-5xl text-white text-center font-bold">
-          Contact Us
+          Contact us
         </h1>
       </div>
     </section>
@@ -59,7 +59,7 @@ async function handleSubmit() {
             </svg>
           </div>
           <h3 class="text-xl font-semibold text-gray-900 mb-2">
-            Message Sent!
+            Message sent!
           </h3>
           <p class="text-gray-600">
             Thank you for reaching out. We'll get back to you as soon as we can.
@@ -126,7 +126,7 @@ async function handleSubmit() {
               :disabled="submitting"
               class="bg-green-600 text-white px-8 py-3 rounded-full font-medium hover:bg-green-700 transition-colors disabled:opacity-50"
             >
-              {{ submitting ? 'Sending...' : 'Send Message' }}
+              {{ submitting ? 'Sending...' : 'Send message' }}
             </button>
           </div>
         </form>

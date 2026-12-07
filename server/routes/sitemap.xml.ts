@@ -9,6 +9,7 @@ const PUBLIC_PATHS = [
   '/global-tree-planting-organizations',
   '/planting-trees-doing-everyday-tasks',
   '/a-short-guide-to-tree-planting',
+  '/faq',
   '/contact',
   '/register',
   '/privacy',

@@ -17,14 +17,14 @@ export default defineEventHandler(async (event) => {
     .maybeSingle()
   if (!member) { throw createError({ statusCode: 404, message: 'Member not found' }) }
 
-  const [treesRes, communitiesRes, rankRes, badgesRes, progressRes] = await Promise.all([
+  const [treesRes, communitiesRes, rankRes, badgesRes, progressRes, myCommunityIds] = await Promise.all([
     client
       .from('trees')
       .select('id, source, quantity, status, planted_at, tree_species(common_name, avg_co2_kg_per_year)')
       .eq('planted_by', id)
       .eq('review_status', 'approved')
       .order('planted_at', { ascending: false }),
-    client.from('community_members').select('role, communities(id, name)').eq('profile_id', id),
+    client.from('community_members').select('role, communities(id, name, is_private)').eq('profile_id', id),
     client.from('profiles').select('id', { count: 'exact', head: true }).gt('total_points', member.total_points ?? 0),
     // Badges unlock at a points threshold and, for achievement badges, when
     // badge_progress() shows enough done; points are never spent.
@@ -35,6 +35,7 @@ export default defineEventHandler(async (event) => {
       .eq('type', 'badge')
       .order('points_required'),
     client.rpc('badge_progress', { p_profile_id: id }),
+    memberCommunityIds(event, viewer.id),
   ])
   if (treesRes.error) { throw createError({ statusCode: 500, message: treesRes.error.message }) }
 
@@ -64,9 +65,10 @@ export default defineEventHandler(async (event) => {
     badges: (badgesRes.data ?? [])
       .filter(b => rewardStatus(b, member.total_points ?? 0, (progressRes.data ?? {}) as BadgeProgress).unlocked)
       .map(b => ({ id: b.id, title: b.title, description: b.description })),
+    // A private community shows only to its fellow members.
     communities: (communitiesRes.data ?? [])
-      .map((m: any) => m.communities ? { id: m.communities.id, name: m.communities.name, role: m.role } : null)
-      .filter(Boolean),
+      .filter((m: any) => m.communities && canSeeCommunity(m.communities, myCommunityIds, viewer.role === 'admin'))
+      .map((m: any) => ({ id: m.communities.id, name: m.communities.name, role: m.role })),
     trees: trees.slice(0, 20).map(t => ({
       id: t.id,
       source: t.source,

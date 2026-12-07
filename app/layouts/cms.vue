@@ -12,9 +12,9 @@ const sidebarLinks = [
   { to: '/cms/pages', label: 'Pages', icon: 'pages' },
   { to: '/cms/communities', label: 'Communities', icon: 'communities' },
   { to: '/cms/users', label: 'Users', icon: 'users' },
-  { to: '/cms/tree-species', label: 'Tree Species', icon: 'species' },
+  { to: '/cms/tree-species', label: 'Tree species', icon: 'species' },
   { to: '/cms/trees', label: 'Trees', icon: 'trees' },
-  { to: '/cms/feed', label: 'Community Posts', icon: 'feed' },
+  { to: '/cms/feed', label: 'Community posts', icon: 'feed' },
   { to: '/cms/rewards', label: 'Rewards', icon: 'rewards' },
 ]
 
@@ -70,10 +70,10 @@ watch(onPagesSection, (inSection) => {
 
           <div class="flex items-center gap-4">
             <NuxtLink to="/dashboard" class="text-sm text-gray-500 hover:text-gray-700 transition-colors">
-              Back to Dashboard
+              Back to dashboard
             </NuxtLink>
             <NuxtLink to="/" class="text-sm text-gray-500 hover:text-gray-700 transition-colors">
-              View Site
+              View site
             </NuxtLink>
           </div>
         </div>

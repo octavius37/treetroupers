@@ -4,7 +4,7 @@ useHead({ title: 'Privacy policy' })
 useSeoMeta({ description: 'What tree troupe collects about you, why, who we share it with, and your rights.' })
 
 // Bump this when the policy changes; it is shown at the top of the page.
-const UPDATED = '25 November 2026'
+const UPDATED = '7 December 2026'
 </script>
 
 <template>
@@ -17,7 +17,7 @@ const UPDATED = '25 November 2026'
     </p>
 
     <p class="mb-6">
-      tree troupe is run by a group of volunteers based in The Hague, the Netherlands. It isn't a company or a
+      We're a group of volunteers based in The Hague, the Netherlands, who run tree troupe. It isn't a company or a
       registered organisation. The volunteers who run it are responsible for your data (under the GDPR, the
       "controller") and can be reached at
       <a href="mailto:treetroupe@protonmail.com" class="text-green-700 underline">treetroupe@protonmail.com</a>.
@@ -30,7 +30,7 @@ const UPDATED = '25 November 2026'
     <ul class="list-disc pl-6 my-4 space-y-2">
       <li><strong>Your account:</strong> email address, password (stored only as a secure hash), display name, and optionally a bio and profile photo.</li>
       <li><strong>Trees you log:</strong> the photo you upload as proof, the species, date and notes, the quantity for donated or earned trees, and, for trees you plant, the GPS location of the tree.</li>
-      <li><strong>Your activity:</strong> the communities you join, planting spots you suggest, your points, the posts you like, and updates you post about your trees.</li>
+      <li><strong>Your activity:</strong> the communities you join, the competition teams you pick, planting spots you suggest, your points, the posts you like, and updates you post about your trees.</li>
       <li><strong>Messages</strong> you send through the contact form: your name, email address and message.</li>
       <li><strong>Rewards you claim:</strong> which reward and when. If a reward is sent by post, such as a seed pack, we ask for your postal address by email.</li>
       <li><strong>Abuse prevention:</strong> to stop automated spam, we count how often each account uploads, posts and logs trees, and how often each IP address sends contact-form messages. These counts, including the IP address, are deleted within two days.</li>
@@ -49,7 +49,7 @@ const UPDATED = '25 November 2026'
       Why we use it
     </h2>
     <ul class="list-disc pl-6 my-4 space-y-2">
-      <li><strong>To provide the service you signed up for</strong> (performance of our agreement with you): your account, showing your trees, reviewing logs and awarding points, leaderboards, community feeds and rewards, and emails about your tree logs.</li>
+      <li><strong>To provide the service you signed up for</strong> (performance of our agreement with you): your account, showing your trees, reviewing logs and awarding points, leaderboards, community feeds and rewards, and emails about your tree logs. If you log trees earned through apps, we also email you a monthly reminder to log them, which you can switch off on your profile.</li>
       <li><strong>To keep the site working, safe and free of spam, to count page visits, and to reply when you contact us</strong> (our legitimate interest in running a safe, working community platform). You can object to this use by emailing us.</li>
     </ul>
 
@@ -57,7 +57,8 @@ const UPDATED = '25 November 2026'
       What other members can see
     </h2>
     <ul class="list-disc pl-6 my-4 space-y-2">
-      <li>Your display name, profile photo, bio, points, and the communities you belong to.</li>
+      <li>Your display name, profile photo, bio, points, and the communities you belong to. A private community is shown only to its other members.</li>
+      <li>In a competition, which team you're in, shown to members of that community.</li>
       <li>Trees you've logged, with their species and date. Signed-in members can see where planted trees are on the map. Visitors who aren't signed in see an approximate location only, without your name.</li>
       <li>The photo of a tree you planted, once an admin has approved it. Photos of donation or earning proof are only seen by you and admins.</li>
     </ul>
@@ -76,7 +77,7 @@ const UPDATED = '25 November 2026'
     <ul class="list-disc pl-6 my-4 space-y-2">
       <li><strong>Supabase</strong>: database, sign-in and photo storage.</li>
       <li><strong>Vercel</strong>: hosting the website, and counting page visits (without cookies).</li>
-      <li><strong>Resend</strong>: sending emails, such as contact-form messages and notices about your tree logs.</li>
+      <li><strong>Resend</strong>: sending emails, such as contact-form messages, notices about your tree logs and monthly reminders.</li>
     </ul>
     <p class="mb-4">
       Some of these providers are based in the United States, so your data may be stored or processed outside

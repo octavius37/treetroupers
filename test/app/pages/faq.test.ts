@@ -1,0 +1,23 @@
+import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { describe, expect, it } from 'vitest'
+import Faq from '~/pages/faq.vue'
+
+describe('FAQ page', () => {
+  it('has a question for each anchor the site links to', async () => {
+    const wrapper = await mountSuspended(Faq)
+    // Linked from the plant forms, the community page and the earn form.
+    for (const id of ['proof', 'native-trees', 'earned-totals', 'communities']) {
+      expect(wrapper.find(`details#${id}`).exists(), id).toBe(true)
+    }
+  })
+
+  it('states the logging window from the shared rule', async () => {
+    const wrapper = await mountSuspended(Faq)
+    expect(wrapper.find('details#how-recent').text()).toContain(`last ${LOG_WINDOW_MONTHS} months`)
+  })
+
+  it('points to local regulations rather than giving legal advice', async () => {
+    const wrapper = await mountSuspended(Faq)
+    expect(wrapper.find('details#no-garden').text()).toContain('in accordance with local regulations')
+  })
+})

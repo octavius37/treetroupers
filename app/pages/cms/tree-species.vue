@@ -92,7 +92,7 @@ onMounted(loadSpecies)
     <div class="mb-8 flex items-center justify-between">
       <div>
         <h1 class="text-2xl font-bold text-gray-900">
-          Tree Species
+          Tree species
         </h1>
         <p class="text-gray-600 mt-1">
           Manage the tree species database.
@@ -102,7 +102,7 @@ onMounted(loadSpecies)
         class="bg-green-600 text-white px-5 py-2.5 rounded-full text-sm font-medium hover:bg-green-700 transition-colors"
         @click="openCreate"
       >
-        + New Species
+        + New species
       </button>
     </div>
 
@@ -111,7 +111,7 @@ onMounted(loadSpecies)
       <div class="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
         <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
           <h2 class="font-semibold text-gray-900">
-            {{ editingId ? 'Edit Species' : 'New Species' }}
+            {{ editingId ? 'Edit species' : 'New species' }}
           </h2>
           <button class="text-gray-400 hover:text-gray-600" @click="closeForm">
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -124,7 +124,7 @@ onMounted(loadSpecies)
             {{ error }}
           </div>
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Common Name</label>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Common name</label>
             <input
               v-model="form.common_name"
               type="text"
@@ -134,7 +134,7 @@ onMounted(loadSpecies)
             >
           </div>
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Scientific Name</label>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Scientific name</label>
             <input
               v-model="form.scientific_name"
               type="text"
@@ -197,10 +197,10 @@ onMounted(loadSpecies)
         <thead>
           <tr class="border-b border-gray-200 text-left">
             <th class="px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">
-              Common Name
+              Common name
             </th>
             <th class="px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider hidden sm:table-cell">
-              Scientific Name
+              Scientific name
             </th>
             <th class="px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider hidden lg:table-cell">
               CO₂/yr (kg)

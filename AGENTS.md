@@ -120,8 +120,12 @@ version, so re-check auth and SSR afterwards.
   `config.toml`, run `supabase stop` then `supabase start`: a plain `start`
   reuses the running auth container and keeps the old settings.
 - **The name is "tree troupe", lowercase, everywhere**, including page titles
-  (`titleTemplate: '%s · tree troupe'`), emails, legal pages and the start of a
-  sentence; a member without a display name is "A tree trouper".
+  (`titleTemplate: '%s · tree troupe'`), emails and legal pages; a member
+  without a display name is "A tree trouper". Don't start a sentence with it:
+  rephrase ("At tree troupe, we…", "We run tree troupe…").
+- **Sentence case for all UI text**: headings, buttons, menus, labels and page
+  titles ("Plant a tree", "Tree map", "Save changes"). Proper nouns keep their
+  capitals, and so do badge and reward names, which are names.
 - **Styling**: Tailwind utility classes. Primary colour is `green-600`. Design is clean/white with rounded elements and green accents, matching the original Squarespace site aesthetic.
 - **Dashboard routes** are protected by the `auth` middleware and use the `dashboard` layout (sidebar + mobile bottom nav).
 - **Public routes** use the `default` layout (header + footer).
@@ -567,9 +571,15 @@ flush-left.
 
 Edit them like any other component. Two consequences worth knowing:
 
-- **Nav links for these pages are static**, in `AppHeader.staticLinks`. Adding a
-  code page means adding its link there. `useNavPages()` / `/api/public/nav`
-  still work and still drive nav entries for CMS-authored pages.
+- **The site menu is defined only in code**, in `navItems` in `AppHeader.vue`.
+  Adding a page to the menu means adding its link there. CMS pages never add
+  themselves: `useNavPages()`, `buildNavTree` and `/api/public/nav`, which used
+  to append every published page with `show_in_nav`, were removed in December
+  2026, along with the page editor's "Show in menu bar", parent-page and
+  menu-order settings. The `pages.show_in_nav`, `parent_id` and `nav_order`
+  columns are kept and still saved unchanged, but nothing reads them. The
+  "About" and "Get Involved" menu items people saw on local copies came from
+  demo pages in `seed.sql`, now removed.
 - **The two former "smart blocks" are components**: `StatsCounter.vue` and
   `CommunitiesCarousel.vue`, backed by `/api/public/stats` and
   `/api/public/communities`. `resolveSmartBlocks()` is still used by the
@@ -898,6 +908,78 @@ auto-imports them; stub the ones that touch auth per test.
   only arrives once Web Analytics is enabled in the Vercel project. The privacy
   policy mentions it.
 
+### Native trees, community links, FAQ and reminders
+
+- **Native trees are per community** (`communities.native_species_ids`,
+  `20261206100000_native_species_and_community_links.sql`). A community with an
+  empty list uses the nearest community above it that has one (Lombok uses
+  Utrecht's): `native_species_for()` in SQL, `nativeListSource()` in
+  `shared/utils/communities.ts`, so change both together. Admins tick species
+  under **Native trees** on `/cms/communities`. The plant form lists them first
+  for the chosen community; the community page lists them. Only planted trees
+  use them: donated and earned trees grow somewhere else.
+- **Native Planter** badge: criterion `native_trees`, approved planted trees
+  whose species is native to the tree's community (a tree with no community
+  counts for nothing). It's in the criteria list in three places, as for other
+  badges.
+- **Useful links** (`communities.useful_links`, `[{label, url}]`, https only,
+  at most 10, checked by `parseUsefulLinks`) are edited on `/cms/communities`
+  and shown on the community page together with those of every community above
+  it. The migration gave the live communities (The Hague, London, New York,
+  Brisbane, matched by slug or name) starting native lists and local
+  free-tree links; "Global" has neither, since nothing is native everywhere.
+  Ash is left out of the lists (ash dieback, emerald ash borer).
+- **Keep public content global.** The site isn't Netherlands-only: FAQ and guide
+  text stays general, and anything local (schemes, native trees, council pages)
+  goes on the community instead. The FAQ doesn't give legal advice: it says to
+  plant in accordance with local regulations.
+- **`/faq`** is a code page; questions are data in `faq.vue`, each with an `id`
+  that other pages link to (`/faq#native-trees`, `#proof`, `#earned-totals`).
+  `test/app/pages/faq.test.ts` checks those anchors exist; keep it in step.
+- **Monthly earned-tree reminder**: `GET /api/cron/earned-reminders`, 08:43 UTC
+  on the 1st (`vercel.json`), needs `CRON_SECRET` and `RESEND_API_KEY`. Who gets
+  one is `earned_tree_reminder_recipients()`
+  (`20261206110000_earned_tree_reminders.sql`): opted in
+  (`profiles.earned_tree_reminders`, a checkbox on the profile page), has logged
+  an earned tree, none in the last 20 days, and not reminded in the last 20 days
+  (`earned_reminder_sent_at`, so a retried run sends nothing twice). Sent 100 at
+  a time through Resend's batch endpoint (`sendEmails`).
+
+### Private communities and competitions
+
+`20261207100000_private_communities_and_competitions.sql`.
+
+- **Private communities** (`communities.is_private`) are seen only by their
+  members and site admins. Over the REST API, RLS does it: `communities`,
+  `community_members` and `feed_posts` read through `can_see_community()`
+  (`SECURITY DEFINER`, so the two tables' policies don't call each other), and
+  the member insert policy refuses private communities. **The endpoints read
+  with the service role, so each one filters itself** with `canSeeCommunity` /
+  `memberCommunityIds` (`server/utils/communityAccess.ts`): the feed (a private
+  community's posts stay in it, but its trees still count in the totals above
+  it), the leaderboard, member profiles, tree pages, `/api/public/communities`
+  and the carousel. A new endpoint that lists communities or their contents
+  must do the same.
+- **Invite links**: `/join/<code>` → `POST /api/dashboard/join` (rate-limited
+  per account so codes can't be guessed). Codes live in `community_invites`
+  (no policies) and are made by `ensure_community_invite()`, when a community
+  is saved as private, when a private community request is approved, or
+  renewed ("New link", which stops the old one) by site admins on
+  `/cms/communities` or by the community's admins on its page
+  (`POST /api/dashboard/communities/:id/invite`). Its moderators see the link
+  too, but can't renew it. A link opened while signed out
+  is kept in `localStorage` (`app/utils/pendingInvite.ts`) and followed after
+  signing in.
+- **Competitions** (`competitions`, `competition_teams`,
+  `competition_entries`; RLS with no policies, endpoints only) are run by a
+  community's admins and moderators, or site admins (`canOrganise`), from
+  `/dashboard/competitions/new` and the competition page. Members of the
+  community pick one team each. `competition_standings()` counts each team's
+  members' **approved** trees, planted, donated and earned, by quantity,
+  logged for the community or one inside it, with `planted_at` between the
+  start and end dates. Prize and sponsor are
+  free text; prizes are handled by organisers, as the terms say.
+
 ### Legal pages, account deletion and SEO
 
 - **`/privacy` and `/terms`** are code pages, linked from the footer and from a
@@ -951,6 +1033,21 @@ is true: submitting mid-upload saves the tree without its photo. On submit,
 `trees.post.ts` stores the URL as the one element of `trees.photo_urls` (plural
 in the schema, since `tree_updates` can hold several; these forms only ever send
 one).
+
+**Logging rules shared by the three forms** (`plant.vue`, `plant-donated.vue`,
+`plant-earned.vue`), each also enforced by `trees.post.ts`:
+
+- **Only the last 3 months count**: `LOG_WINDOW_MONTHS` and `earliestLogDate()`
+  in `shared/utils/treeLogRules.ts` set the date input's `min`, and the endpoint
+  refuses older dates (400), with a day's grace for time zones.
+- **"I did this myself"**: `HonestyCheck.vue` must be ticked before submitting,
+  and the endpoint refuses a body without `confirmed: true`.
+- **Location** (planted trees) is picked by tapping a map
+  (`LocationPicker.client.vue`) or with "Use my current location", which goes
+  through `useCurrentLocation()`. That composable reports refused permission,
+  location services being off and timeouts as readable messages; the browser's
+  geolocation call is silent without an error callback, which is why the button
+  used to seem to do nothing. The suggest page uses it too.
 
 **A photo is required on every log**, because it is the proof an admin reviews
 (see "Tree log review" below). `trees.post.ts` refuses a log with no

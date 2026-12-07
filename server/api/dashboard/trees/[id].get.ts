@@ -17,7 +17,7 @@ export default defineEventHandler(async (event) => {
     .select(`id, source, quantity, status, review_status, review_note, notes, planted_at, created_at, lat, lng,
       photo_urls, donation_project, earned_activity, planted_by, species_id,
       tree_species(common_name, scientific_name, avg_co2_kg_per_year),
-      communities(id, name),
+      communities(id, name, is_private),
       profiles!planted_by(id, display_name, avatar_url)`)
     .eq('id', id)
     .maybeSingle()
@@ -34,6 +34,11 @@ export default defineEventHandler(async (event) => {
     .eq('tree_id', id)
     .order('created_at', { ascending: false })
   if (updatesError) { throw createError({ statusCode: 500, message: updatesError.message }) }
+
+  // The tree shows anyway; a private community's name only to its members.
+  const treeCommunity = tree.communities as { id: string, name: string, is_private: boolean } | null
+  const showCommunity = !!treeCommunity && (!treeCommunity.is_private || isMine
+    || canSeeCommunity(treeCommunity, await memberCommunityIds(event, profile.id), profile.role === 'admin'))
 
   const species = tree.tree_species as { common_name: string, scientific_name: string, avg_co2_kg_per_year: number | null } | null
   const planter = tree.profiles as { id: string, display_name: string | null, avatar_url: string | null } | null
@@ -58,7 +63,7 @@ export default defineEventHandler(async (event) => {
     species: species
       ? { name: species.common_name, scientificName: species.scientific_name, co2KgPerYear: species.avg_co2_kg_per_year }
       : null,
-    community: tree.communities as { id: string, name: string } | null,
+    community: showCommunity ? { id: treeCommunity!.id, name: treeCommunity!.name } : null,
     planter: planter
       ? { id: planter.id, name: planter.display_name || 'A tree trouper', avatarUrl: planter.avatar_url }
       : null,

@@ -4,7 +4,7 @@ const { public: { siteUrl } } = useRuntimeConfig()
 const route = useRoute()
 
 useSeoMeta({
-  description: 'tree troupe turns climate worry into action: join a local troupe, log the trees you plant, donate or earn, and celebrate them together.',
+  description: 'Turn climate worry into action with tree troupe: join a local troupe, log the trees you plant, donate or earn, and celebrate them together.',
   ogSiteName: 'tree troupe',
   ogType: 'website',
   ogImage: `${siteUrl}/images/home-hero-tree-sunset.jpg`,

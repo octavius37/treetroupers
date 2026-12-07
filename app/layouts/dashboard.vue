@@ -3,9 +3,9 @@ const route = useRoute()
 
 const sidebarLinks = [
   { to: '/dashboard', label: 'Overview', icon: 'home' },
-  { to: '/dashboard/feed', label: 'Community Feed', icon: 'feed' },
-  { to: '/dashboard/suggest', label: 'Suggest a Planting Spot', icon: 'pin' },
-  { to: '/dashboard/map', label: 'Tree Map', icon: 'map' },
+  { to: '/dashboard/feed', label: 'Community feed', icon: 'feed' },
+  { to: '/dashboard/suggest', label: 'Suggest a planting spot', icon: 'pin' },
+  { to: '/dashboard/map', label: 'Tree map', icon: 'map' },
   { to: '/dashboard/leaderboard', label: 'Leaderboard', icon: 'trophy' },
   { to: '/dashboard/rewards', label: 'Rewards', icon: 'gift' },
   { to: '/dashboard/communities', label: 'Communities', icon: 'globe' },
