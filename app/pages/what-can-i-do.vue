@@ -95,7 +95,7 @@ useSeoMeta({ description: 'Practical ways to make a difference: individual, comm
               Join a tree planting effort in your neighbourhood
             </h3>
             <p class="text-gray-700 leading-relaxed">
-              Many organizations run tree planting efforts around the world. Join your local tree troupe pod to find out about events happening in your area, and track your progress with your friends!
+              Many organizations run tree planting efforts around the world. Join your local troupe to find out about events happening in your area, and track your progress with your friends!
             </p>
           </div>
           <div>
@@ -103,7 +103,7 @@ useSeoMeta({ description: 'Practical ways to make a difference: individual, comm
               Engage with your municipality to plant trees
             </h3>
             <p class="text-gray-700 leading-relaxed">
-              Many local municipalities have greening programs underway. Join your local tree troupe pod to find out about, and take advantage of, local programs, and to band together with other members to lobby your local politicians to take action.
+              Many local municipalities have greening programs underway. Join your local troupe to find out about, and take advantage of, local programs, and to band together with other members to lobby your local politicians to take action.
             </p>
           </div>
         </div>

@@ -56,7 +56,7 @@ useSeoMeta({ description: 'Meet the tree troupe team, based in The Hague, and wh
               Jessica Howley
             </h3>
             <p class="text-sm text-gray-500">
-              Founder, Climate enthusiast, Rhodes Scholar, former UN staffer, international lawyer
+              Founder
             </p>
           </div>
           <div class="text-center">
