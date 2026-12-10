@@ -119,8 +119,6 @@ const route = useRoute()
       </div>
     </section>
 
-    <MoreThanCarbon />
-
     <section class="relative h-64 overflow-hidden">
       <ImageSlot
         src="/images/home-band-cliff-pine.webp"

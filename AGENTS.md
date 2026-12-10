@@ -119,6 +119,7 @@ version, so re-check auth and SSR afterwards.
   rule applies when a password is set. After changing `[auth]` settings in
   `config.toml`, run `supabase stop` then `supabase start`: a plain `start`
   reuses the running auth container and keeps the old settings.
+- **Groups are "troupes" or "communities"**, never "pods" (an old name).
 - **The name is "tree troupe", lowercase, everywhere**, including page titles
   (`titleTemplate: '%s · tree troupe'`), emails and legal pages; a member
   without a display name is "A tree trouper". Don't start a sentence with it:
@@ -936,6 +937,7 @@ auto-imports them; stub the ones that touch auth per test.
 - **`/faq`** is a code page; questions are data in `faq.vue`, each with an `id`
   that other pages link to (`/faq#native-trees`, `#proof`, `#earned-totals`).
   `test/app/pages/faq.test.ts` checks those anchors exist; keep it in step.
+- **"More than carbon"** (`MoreThanCarbon.vue`) is on the climate page only.
 - **Monthly earned-tree reminder**: `GET /api/cron/earned-reminders`, 08:43 UTC
   on the 1st (`vercel.json`), needs `CRON_SECRET` and `RESEND_API_KEY`. Who gets
   one is `earned_tree_reminder_recipients()`
